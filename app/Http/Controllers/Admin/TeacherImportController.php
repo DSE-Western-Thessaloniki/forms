@@ -86,6 +86,7 @@ final class TeacherImportController extends Controller
                 }
                 $check->surname = $row['surname'];
                 $check->name = $row['name'];
+                $check->am = $row['am']; // Υπάρχει πιθανότητα ένας αναπληρωτής να διορίστηκε
                 $check->active = true;
                 $check->save();
 
