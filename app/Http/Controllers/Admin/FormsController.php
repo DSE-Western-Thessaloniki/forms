@@ -110,7 +110,7 @@ final class FormsController extends Controller
         // Έλεγχος αν τα σχολεία υπάρχουν και δημιουργία πίνακα
         $schools = School::whereIn(
             'id',
-            explode(',', $request->input('schools', ''))
+            explode(',', $request->input('schools', '') ?? '')
         )->get();
 
         foreach ($schools as $school) {
