@@ -6,6 +6,18 @@ const listValues = [
     { id: 1, value: "et" },
 ];
 
+const dispatchPaste = (input: HTMLInputElement, text: string): ClipboardEvent => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData("text/plain", text);
+    const event = new ClipboardEvent("paste", {
+        bubbles: true,
+        cancelable: true,
+        clipboardData,
+    });
+    input.dispatchEvent(event);
+    return event;
+};
+
 describe("<VEditableListComponent />", () => {
     it("renders", () => {
         cy.mount(VEditableListComponent, {
@@ -108,7 +120,7 @@ describe("<VEditableListComponent />", () => {
         );
     });
 
-    it("creates another input when pasting text", () => {
+    it("creates options from tab- and newline-separated pasted text", () => {
         cy.mount(VEditableListComponent, {
             props: {
                 edittext: JSON.stringify(listValues),
@@ -118,11 +130,59 @@ describe("<VEditableListComponent />", () => {
         cy.get("[test-data-id='preview']").click();
         cy.get("[test-data-id='edit-body'] li > input")
             .last()
-            .invoke("val", "test")
-            .trigger("paste");
+            .then(($input) => {
+                dispatchPaste(
+                    $input[0] as HTMLInputElement,
+                    "first\tsecond\r\nthird",
+                );
+            });
         cy.get("[test-data-id='edit-body'] li > input").should(
             "have.length",
-            4
+            6,
         );
+        cy.get("[test-data-id='edit-body'] li > input").then(($inputs) => {
+            const values = Array.from(
+                $inputs,
+                (input) => (input as HTMLInputElement).value,
+            );
+            expect(values).to.deep.equal([
+                "at",
+                "et",
+                "first",
+                "second",
+                "third",
+                "",
+            ]);
+        });
+    });
+
+    it("pastes multiple options starting at the selected row", () => {
+        cy.mount(VEditableListComponent, {
+            props: {
+                edittext: JSON.stringify(listValues),
+                restricted: false,
+            },
+        });
+        cy.get("[test-data-id='preview']").click();
+        cy.get("[test-data-id='edit-body'] li > input")
+            .first()
+            .then(($input) => {
+                const event = dispatchPaste(
+                    $input[0] as HTMLInputElement,
+                    "first\r\nsecond",
+                );
+                expect(event.clipboardData?.getData("text/plain")).to.equal(
+                    "first\r\nsecond",
+                );
+                expect(event.defaultPrevented).to.equal(true);
+            });
+
+        cy.get("[test-data-id='edit-body'] li > input").should(($inputs) => {
+            const values = Array.from(
+                $inputs,
+                (input) => (input as HTMLInputElement).value,
+            );
+            expect(values).to.deep.equal(["first", "second", ""]);
+        });
     });
 });
