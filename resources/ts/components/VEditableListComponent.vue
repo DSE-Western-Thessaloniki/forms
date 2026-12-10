@@ -77,7 +77,9 @@ let list: Ref<List> = ref({
     edit: false,
 });
 
-let list_array = ref(props.edittext.length ? JSON.parse(props.edittext) : []);
+let list_array = ref<ValidListItem[]>(
+    props.edittext.length ? JSON.parse(props.edittext) : [],
+);
 
 let items = ref<Array<HTMLInputElement | null> | null>(null);
 
@@ -130,13 +132,44 @@ const saveEdit = (list: List) => {
 };
 
 const checkPaste = (event: ClipboardEvent, index: number | string | symbol) => {
-    if (typeof index === "number") {
-        checkForNewListItem(index);
-    } else {
+    if (typeof index !== "number") {
         console.error("Το index δεν είναι αριθμός!");
+        return;
     }
 
-    return true;
+    const pastedText = event.clipboardData?.getData("text/plain") ?? "";
+    if (!/[\t\r\n]/.test(pastedText)) {
+        checkForNewListItem(index);
+        return;
+    }
+
+    event.preventDefault();
+
+    const pastedValues = pastedText
+        .split(/[\t\r\n]+/)
+        .map((value) => value.trim())
+        .filter((value) => value.length > 0);
+
+    if (pastedValues.length === 0) return;
+
+    list_array.value.splice(
+        index,
+        pastedValues.length,
+        ...pastedValues.map((value, offset) => ({
+            id: index + offset,
+            value,
+        })),
+    );
+    list_array.value.forEach((item, rowIndex) => {
+        item.id = rowIndex;
+    });
+
+    if (list_array.value[list_array.value.length - 1]?.value !== "") {
+        list_array.value.push({
+            id: list_array.value.length,
+            value: "",
+        });
+    }
 };
 
 const checkKey = (event: KeyboardEvent, index: number | string | symbol) => {
