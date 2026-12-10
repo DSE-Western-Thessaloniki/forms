@@ -405,14 +405,14 @@ const formNotReady = () => {
                     type="button"
                     @click="formNotReady"
                 >
-                    Αποθήκευση
+                    Υποβολή
                 </button>
                 <button
                     v-if="save && !saveDisabled"
                     class="btn btn-primary"
                     type="submit"
                 >
-                    Αποθήκευση
+                    Υποβολή
                 </button>
             </div>
         </div>
