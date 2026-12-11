@@ -1,10 +1,21 @@
 /**
- * First we will load all of this project's JavaScript dependencies which
- * includes Vue and other libraries. It is a great starting point when
- * building robust, powerful web applications using Vue and Laravel.
+ * Σημείο εισόδου του JavaScript/της Vue εφαρμογής.
+ *
+ * Υποστηρίζει ταυτόχρονα δύο τρόπους λειτουργίας:
+ *
+ *  1. Σελίδες Inertia (το root template περιέχει <script data-page="...">)
+ *     → δημιουργείται εφαρμογή με το createInertiaApp και οι σελίδες
+ *       φορτώνονται από το resources/ts/pages.
+ *  2. Παλιές σελίδες Blade (κανονικό <div id="app">)
+ *     → παραμένει η προηγούμενη συμπεριφορά, ώστε η μετατροπή να γίνεται
+ *       σταδιακά, σελίδα-σελίδα.
  */
 
-import { createApp, defineAsyncComponent } from "vue";
+import { createApp, defineAsyncComponent, h, type App as VueApp } from "vue";
+import { createInertiaApp } from "@inertiajs/vue3";
+import { resolvePageComponent } from "laravel-vite-plugin/inertia-helpers";
+import { ZiggyVue } from "ziggy-js";
+import { createPinia } from "pinia";
 import "./bootstrap";
 
 // Font Awesome
@@ -13,94 +24,128 @@ import "@fortawesome/fontawesome-free/scss/solid.scss";
 import "@fortawesome/fontawesome-free/scss/brands.scss";
 import "@fortawesome/fontawesome-free/scss/fontawesome.scss";
 import "@fortawesome/fontawesome-free/scss/v4-shims.scss";
-import { ZiggyVue } from "ziggy-js";
-import { createPinia } from "pinia";
 
-/**
- * Next, we will create a fresh Vue application instance and attach it to
- * the page. Then, you may begin adding components to this application
- * or customize the JavaScript scaffolding to fit your unique needs.
- */
+import { vTooltip } from "./directives/tooltip";
 
 const pinia = createPinia();
 
-const app = createApp({}).use(ZiggyVue).use(pinia);
+/**
+ * Εγγραφή των κοινών συστατικών που χρησιμοποιούνται και στις Blade σελίδες
+ * και στις σελίδες Inertia.
+ */
+function registerGlobalComponents(app: VueApp): void {
+    app.component(
+        "vform-component",
+        defineAsyncComponent(() => import("./components/VFormComponent.vue")),
+    );
+    app.component(
+        "editable-text",
+        defineAsyncComponent(
+            () => import("./components/VEditableTextComponent.vue"),
+        ),
+    );
+    app.component(
+        "vform-field-component",
+        defineAsyncComponent(
+            () => import("./components/VFormFieldComponent.vue"),
+        ),
+    );
+    app.component(
+        "editable-list",
+        defineAsyncComponent(
+            () => import("./components/VEditableListComponent.vue"),
+        ),
+    );
+    app.component(
+        "rolecomponent",
+        defineAsyncComponent(() => import("./components/RoleComponent.vue")),
+    );
+    app.component(
+        "pillbox",
+        defineAsyncComponent(
+            () => import("./components/VPillBoxComponent.vue"),
+        ),
+    );
+    app.component(
+        "vdatatable-component",
+        defineAsyncComponent(
+            () => import("./components/VDataTableComponent.vue"),
+        ),
+    );
 
-// Απενεργοποίησε την αλλαγή αριθμού με χρήση της ροδέλας του ποντικιού
-var inputTypeNumbers = document.querySelectorAll("input[type=number]");
-for (var a = 0; a < inputTypeNumbers.length; a++) {
-    let input = inputTypeNumbers[a];
+    app.component(
+        "selectionlistdata",
+        defineAsyncComponent(
+            () => import("./components/SelectionListData.vue"),
+        ),
+    );
 
-    if (input instanceof HTMLElement) {
-        input.onwheel = function (event) {
-            let target = event.target;
+    app.component(
+        "v-form",
+        defineAsyncComponent(
+            () => import("./components/frontend/form/VForm.vue"),
+        ),
+    );
 
-            if (target instanceof HTMLElement) {
-                target.blur();
-            }
+    app.component(
+        "field-group",
+        defineAsyncComponent(
+            () => import("./components/frontend/form/FieldGroup.vue"),
+        ),
+    );
+}
+
+/**
+ * Απενεργοποίησε την αλλαγή αριθμού με χρήση της ροδέλας του ποντικιού.
+ * Πρέπει να ξαναεκτελείται μετά κάθε πλοήγηση, γιατί τα στοιχεία δημιουργούνται
+ * ξανά από τη Vue.
+ */
+function disableNumberWheelScroll(root: ParentNode = document): void {
+    const inputTypeNumbers = root.querySelectorAll("input[type=number]");
+
+    for (let i = 0; i < inputTypeNumbers.length; i++) {
+        const input = inputTypeNumbers[i];
+
+        input.onwheel = (event) => {
+            event.target instanceof HTMLElement && event.target.blur();
         };
     }
 }
+
 /**
- * The following block of code may be used to automatically register your
- * Vue components. It will recursively scan this directory for the Vue
- * components and automatically register them with their "basename".
- *
- * Eg. ./components/ExampleComponent.vue -> <example-component></example-component>
+ * Οι σελίδες Inertia παρουσιάζονται από το root template ως
+ * <script data-page="..." type="application/json">.
  */
+const isInertiaPage = document.querySelector("script[data-page]") !== null;
 
-// const files = require.context('./', true, /\.vue$/i)
-// files.keys().map(key => Vue.component(key.split('/').pop().split('.')[0], files(key).default))
+const pages = import.meta.glob("./pages/**/*.vue");
 
-// Vue.component('example-component', require('./components/ExampleComponent.vue').default);
-app.component(
-    "vform-component",
-    defineAsyncComponent(() => import("./components/VFormComponent.vue"))
-);
-app.component(
-    "editable-text",
-    defineAsyncComponent(
-        () => import("./components/VEditableTextComponent.vue")
-    )
-);
-app.component(
-    "vform-field-component",
-    defineAsyncComponent(() => import("./components/VFormFieldComponent.vue"))
-);
-app.component(
-    "editable-list",
-    defineAsyncComponent(
-        () => import("./components/VEditableListComponent.vue")
-    )
-);
-app.component(
-    "rolecomponent",
-    defineAsyncComponent(() => import("./components/RoleComponent.vue"))
-);
-app.component(
-    "pillbox",
-    defineAsyncComponent(() => import("./components/VPillBoxComponent.vue"))
-);
-app.component(
-    "vdatatable-component",
-    defineAsyncComponent(() => import("./components/VDataTableComponent.vue"))
-);
+if (isInertiaPage) {
+    void createInertiaApp({
+        resolve: (name) => resolvePageComponent(`./pages/${name}.vue`, pages),
+        setup({ el, App, props, plugin }) {
+            const app = createApp({ render: () => h(App, props) });
 
-app.component(
-    "selectionlistdata",
-    defineAsyncComponent(() => import("./components/SelectionListData.vue"))
-);
+            app.use(plugin);
+            app.use(ZiggyVue);
+            app.use(pinia);
+            app.directive("tooltip", vTooltip);
+            registerGlobalComponents(app);
 
-app.component(
-    "v-form",
-    defineAsyncComponent(() => import("./components/frontend/form/VForm.vue"))
-);
+            app.mount(el);
 
-app.component(
-    "field-group",
-    defineAsyncComponent(
-        () => import("./components/frontend/form/FieldGroup.vue")
-    )
-);
+            disableNumberWheelScroll(el);
+        },
+    });
+} else {
+    const app = createApp({});
 
-app.mount("#app");
+    app.use(ZiggyVue);
+    app.use(pinia);
+    app.directive("tooltip", vTooltip);
+    registerGlobalComponents(app);
+
+    app.mount("#app");
+
+    disableNumberWheelScroll();
+}

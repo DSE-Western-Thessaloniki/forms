@@ -20,13 +20,14 @@
     ],
     "require": {
         "php": "^8.4",
+        "apereo/phpcas": "^1.6.2",
         "guzzlehttp/guzzle": "^7.2",
+        "inertiajs/inertia-laravel": "^3.8",
         "laravel/framework": "^13.0",
         "laravel/tinker": "^3.0",
         "laravel/ui": "^4.2",
         "mk-j/php_xlsxwriter": "^0.38.0",
         "subfission/cas": "dev-master@dev",
-        "apereo/phpcas": "^1.6.2",
         "tightenco/ziggy": "^2.2"
     },
     "require-dev": {
