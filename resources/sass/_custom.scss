@@ -48,6 +48,16 @@ thead.fixed-header th {
     margin: 0;
 }
 
+// Η ρίζα της σελίδας Inertia (<div id="app">) βρίσκεται πλέον ανάμεσα στο
+// body και το περιεχόμενο, ενώ πριν το #app ήταν απευθείας παιδί του body.
+// Με αυτή τη διάταξη τα παιδιά του (navbar, περιεχόμενο, footer) συμπεριφέρονται
+// όπως πριν, δηλαδή το footer μένει στο κάτω μέρος της σελίδας.
+#app:not(.container-fluid) {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+}
+
 .card-header-active {
     background-color: #eeffea;
 }
