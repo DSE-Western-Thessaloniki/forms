@@ -8,6 +8,7 @@ use App\Models\User;
 use Database\Seeders\OptionSeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia;
 
 use function Pest\Laravel\assertDatabaseCount;
 use function Pest\Laravel\assertDatabaseHas;
@@ -469,4 +470,24 @@ it('can create a copy of a list as admin', function (): void {
         'data' => '[]',
         'created_by' => $admin->id,
     ]);
+});
+
+it('can see a list\'s deletion confirmation as admin', function (): void {
+    $admin = User::factory()->admin()->create();
+    $testList = SelectionList::factory()->create([
+        'name' => 'Test List',
+        'active' => true,
+        'data' => '[]',
+        'created_by' => $admin->id,
+    ]);
+
+    $response = $this->actingAs($admin)->get('/admin/selection_list/'.$testList->id.'/confirmDelete')->assertOk();
+
+    $response->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
+        ->component('Admin/ConfirmDelete')
+        ->where('card_title', 'Λίστες')
+        ->where('confirm_title', 'Επιβεβαίωση διαγραφής λίστας')
+        ->where('message_html', 'Είστε σίγουροι ότι θέλετε να διαγράψετε τη λίστα "'.$testList->name.'";')
+        ->where('cancel_url', route('admin.list.index'))
+        ->where('delete_url', route('admin.list.destroy', $testList->id)));
 });

@@ -99,6 +99,16 @@ function registerGlobalComponents(app: VueApp): void {
             () => import("./components/frontend/form/FieldGroup.vue"),
         ),
     );
+
+    // Έλεγχος εγκυρότητας των φορμών (ισοδύναμο με τα @error / $errors του Blade)
+    app.component(
+        "validation-errors",
+        defineAsyncComponent(() => import("./components/ValidationErrors.vue")),
+    );
+    app.component(
+        "field-error",
+        defineAsyncComponent(() => import("./components/FieldError.vue")),
+    );
 }
 
 /**

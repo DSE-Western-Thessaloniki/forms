@@ -6,6 +6,7 @@ use App\Models\Option;
 use App\Models\User;
 use Database\Seeders\OptionSeeder;
 use Database\Seeders\RoleSeeder;
+use Inertia\Testing\AssertableInertia;
 
 beforeEach(function (): void {
     $this->seed(OptionSeeder::class);
@@ -458,4 +459,20 @@ it('redirects user to password reset if set', function (): void {
         'password_confirmation' => 'test_password',
     ]);
     $response->assertRedirect(route('admin.index'));
+});
+
+it('can see a user\'s deletion confirmation as admin', function (): void {
+    $admin = User::factory()->admin()->create();
+    $testUser = User::factory()->create(['name' => 'Test User']);
+
+    $response = $this->actingAs($admin)->get('/admin/user/'.$testUser->id.'/confirmDelete')->assertOk();
+
+    $response->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
+        ->component('Admin/ConfirmDelete')
+        ->where('card_title', 'Χρήστες')
+        ->where('confirm_title', 'Επιβεβαίωση διαγραφής χρήστη')
+        ->where('message_html', 'Είστε σίγουροι ότι θέλετε να διαγράψετε τον χρήστη Test User; <b>Προσοχή! Αν ο χρήστης έχει δημιουργήσει φόρμες αυτές θα διαγραφούν μαζί με όλα τα δεδομένα τους!</b>')
+        ->where('cancel_url', route('admin.user.index'))
+        ->where('delete_url', route('admin.user.destroy', $testUser->id))
+        ->where('actions_class', 'mt-4 d-flex justify-content-between'));
 });

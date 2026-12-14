@@ -7,9 +7,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\School;
 use App\Models\SchoolCategory;
-use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 
 final class SchoolCategoriesController extends Controller
 {
@@ -23,20 +24,44 @@ final class SchoolCategoriesController extends Controller
 
     /**
      * Display a listing of the resource.
+     *
+     * Οι μετρήσεις και η ταξινόμηση των σχολείων γίνονται εδώ, αντί για τα
+     * προηγούμενα μπλοκ @php μέσα στο Blade template.
      */
-    public function index(): View
+    public function index(): InertiaResponse
     {
-        $categories = SchoolCategory::with('schools')->get();
+        $categories = SchoolCategory::with('schools')
+            ->get()
+            ->map(function (SchoolCategory $category): array {
+                $schools = $category->schools->sortBy('name')->values();
+                $activeSchools = $schools->where('active', true)->count();
 
-        return view('admin.school.schoolcategory.index')->with('categories', $categories);
+                return [
+                    'id' => $category->id,
+                    'name' => $category->name,
+                    'active_schools_count' => $activeSchools,
+                    'inactive_schools_count' => $schools->count() - $activeSchools,
+                    'schools' => $schools->map(fn (School $school): array => [
+                        'id' => $school->id,
+                        'name' => $school->name,
+                        'active' => $school->active,
+                    ])->values()->all(),
+                ];
+            })
+            ->values()
+            ->all();
+
+        return Inertia::render('Admin/SchoolCategory/Index', [
+            'categories' => $categories,
+        ]);
     }
 
     /**
      * Show the form for creating a new resource.
      */
-    public function create(): View
+    public function create(): InertiaResponse
     {
-        return view('admin.school.schoolcategory.create');
+        return Inertia::render('Admin/SchoolCategory/Create');
     }
 
     /**
@@ -73,17 +98,35 @@ final class SchoolCategoriesController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(SchoolCategory $schoolcategory): View
+    public function show(SchoolCategory $schoolcategory): InertiaResponse
     {
-        return view('admin.school.schoolcategory.show', ['schoolcategory' => $schoolcategory]);
+        return Inertia::render('Admin/SchoolCategory/Show', [
+            'schoolcategory' => [
+                'id' => $schoolcategory->id,
+                'name' => $schoolcategory->name,
+                'schools' => $schoolcategory->schools()
+                    ->get()
+                    ->map(fn (School $school): array => [
+                        'id' => $school->id,
+                        'name' => $school->name,
+                    ])
+                    ->values()
+                    ->all(),
+            ],
+        ]);
     }
 
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(SchoolCategory $schoolcategory): View
+    public function edit(SchoolCategory $schoolcategory): InertiaResponse
     {
-        return view('admin.school.schoolcategory.edit', ['schoolcategory' => $schoolcategory]);
+        return Inertia::render('Admin/SchoolCategory/Edit', [
+            'schoolcategory' => [
+                'id' => $schoolcategory->id,
+                'name' => $schoolcategory->name,
+            ],
+        ]);
     }
 
     /**

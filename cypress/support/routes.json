@@ -1,844 +1,814 @@
 {
-  "debugbar.openhandler": {
-    "name": "debugbar.openhandler",
-    "domain": null,
-    "action": "Barryvdh\\Debugbar\\Controllers\\OpenHandlerController@handle",
-    "uri": "_debugbar/open",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "debugbar.clockwork": {
-    "name": "debugbar.clockwork",
-    "domain": null,
-    "action": "Barryvdh\\Debugbar\\Controllers\\OpenHandlerController@clockwork",
-    "uri": "_debugbar/clockwork/{id}",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "debugbar.assets.css": {
-    "name": "debugbar.assets.css",
-    "domain": null,
-    "action": "Barryvdh\\Debugbar\\Controllers\\AssetController@css",
-    "uri": "_debugbar/assets/stylesheets",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "debugbar.assets.js": {
-    "name": "debugbar.assets.js",
-    "domain": null,
-    "action": "Barryvdh\\Debugbar\\Controllers\\AssetController@js",
-    "uri": "_debugbar/assets/javascript",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "debugbar.cache.delete": {
-    "name": "debugbar.cache.delete",
-    "domain": null,
-    "action": "Barryvdh\\Debugbar\\Controllers\\CacheController@delete",
-    "uri": "_debugbar/cache/{key}/{tags?}",
-    "method": [
-      "DELETE"
-    ]
-  },
-  "cypress.factory": {
-    "name": "cypress.factory",
-    "domain": null,
-    "action": "Laracasts\\Cypress\\Controllers\\CypressController@factory",
-    "uri": "__cypress__/factory",
-    "method": [
-      "POST"
-    ]
-  },
-  "cypress.login": {
-    "name": "cypress.login",
-    "domain": null,
-    "action": "Laracasts\\Cypress\\Controllers\\CypressController@login",
-    "uri": "__cypress__/login",
-    "method": [
-      "POST"
-    ]
-  },
-  "cypress.logout": {
-    "name": "cypress.logout",
-    "domain": null,
-    "action": "Laracasts\\Cypress\\Controllers\\CypressController@logout",
-    "uri": "__cypress__/logout",
-    "method": [
-      "POST"
-    ]
-  },
-  "cypress.artisan": {
-    "name": "cypress.artisan",
-    "domain": null,
-    "action": "Laracasts\\Cypress\\Controllers\\CypressController@artisan",
-    "uri": "__cypress__/artisan",
-    "method": [
-      "POST"
-    ]
-  },
-  "cypress.run-php": {
-    "name": "cypress.run-php",
-    "domain": null,
-    "action": "Laracasts\\Cypress\\Controllers\\CypressController@runPhp",
-    "uri": "__cypress__/run-php",
-    "method": [
-      "POST"
-    ]
-  },
-  "cypress.csrf-token": {
-    "name": "cypress.csrf-token",
-    "domain": null,
-    "action": "Laracasts\\Cypress\\Controllers\\CypressController@csrfToken",
-    "uri": "__cypress__/csrf_token",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "cypress.routes": {
-    "name": "cypress.routes",
-    "domain": null,
-    "action": "Laracasts\\Cypress\\Controllers\\CypressController@routes",
-    "uri": "__cypress__/routes",
-    "method": [
-      "POST"
-    ]
-  },
-  "cypress.current-user": {
-    "name": "cypress.current-user",
-    "domain": null,
-    "action": "Laracasts\\Cypress\\Controllers\\CypressController@currentUser",
-    "uri": "__cypress__/current-user",
-    "method": [
-      "POST"
-    ]
-  },
-  "dusk.login": {
-    "name": "dusk.login",
-    "domain": null,
-    "action": "Laravel\\Dusk\\Http\\Controllers\\UserController@login",
-    "uri": "_dusk/login/{userId}/{guard?}",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "dusk.logout": {
-    "name": "dusk.logout",
-    "domain": null,
-    "action": "Laravel\\Dusk\\Http\\Controllers\\UserController@logout",
-    "uri": "_dusk/logout/{guard?}",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "dusk.user": {
-    "name": "dusk.user",
-    "domain": null,
-    "action": "Laravel\\Dusk\\Http\\Controllers\\UserController@user",
-    "uri": "_dusk/user/{guard?}",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "ignition.healthCheck": {
-    "name": "ignition.healthCheck",
-    "domain": null,
-    "action": "Spatie\\LaravelIgnition\\Http\\Controllers\\HealthCheckController",
-    "uri": "_ignition/health-check",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "ignition.executeSolution": {
-    "name": "ignition.executeSolution",
-    "domain": null,
-    "action": "Spatie\\LaravelIgnition\\Http\\Controllers\\ExecuteSolutionController",
-    "uri": "_ignition/execute-solution",
-    "method": [
-      "POST"
-    ]
-  },
-  "ignition.updateConfig": {
-    "name": "ignition.updateConfig",
-    "domain": null,
-    "action": "Spatie\\LaravelIgnition\\Http\\Controllers\\UpdateConfigController",
-    "uri": "_ignition/update-config",
-    "method": [
-      "POST"
-    ]
-  },
-  "index": {
-    "name": "index",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\PagesController@index",
-    "uri": "/",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "generated::fuo93AcF6pgwueyu": {
-    "name": "generated::fuo93AcF6pgwueyu",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\SetupController@setupPage",
-    "uri": "setup",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "setup": {
-    "name": "setup",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\SetupController@saveSetup",
-    "uri": "setup",
-    "method": [
-      "POST"
-    ]
-  },
-  "admin.index": {
-    "name": "admin.index",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\DashboardController@index",
-    "uri": "admin",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "admin.form.missing.csv": {
-    "name": "admin.form.missing.csv",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\FormsController@missingCSV",
-    "uri": "admin/form/{form}/missing/csv",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "admin.form.missing.xlsx": {
-    "name": "admin.form.missing.xlsx",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\FormsController@missingXLSX",
-    "uri": "admin/form/{form}/missing/xlsx",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "admin.form.missing": {
-    "name": "admin.form.missing",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\FormsController@missing",
-    "uri": "admin/form/{form}/missing",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "admin.form.data.csv": {
-    "name": "admin.form.data.csv",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\FormsController@formDataCSV",
-    "uri": "admin/form/{form}/data/csv",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "admin.form.data.xlsx": {
-    "name": "admin.form.data.xlsx",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\FormsController@formDataXLSX",
-    "uri": "admin/form/{form}/data/xlsx",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "admin.form.data": {
-    "name": "admin.form.data",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\FormsController@formData",
-    "uri": "admin/form/{form}/data",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "admin.form.copy": {
-    "name": "admin.form.copy",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\FormsController@copyForm",
-    "uri": "admin/form/{form}/copy",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "admin.form.confirmDelete": {
-    "name": "admin.form.confirmDelete",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\FormsController@confirmDelete",
-    "uri": "admin/form/{form}/confirmDelete",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "admin.form.active.set": {
-    "name": "admin.form.active.set",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\FormsController@setActive",
-    "uri": "admin/form/{form}/active/set/{state}",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "admin.form.active.toggle": {
-    "name": "admin.form.active.toggle",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\FormsController@toggleActive",
-    "uri": "admin/form/{form}/active/toggle",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "admin.form.index": {
-    "name": "admin.form.index",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\FormsController@index",
-    "uri": "admin/form",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "admin.form.create": {
-    "name": "admin.form.create",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\FormsController@create",
-    "uri": "admin/form/create",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "admin.form.store": {
-    "name": "admin.form.store",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\FormsController@store",
-    "uri": "admin/form",
-    "method": [
-      "POST"
-    ]
-  },
-  "admin.form.show": {
-    "name": "admin.form.show",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\FormsController@show",
-    "uri": "admin/form/{form}",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "admin.form.edit": {
-    "name": "admin.form.edit",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\FormsController@edit",
-    "uri": "admin/form/{form}/edit",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "admin.form.update": {
-    "name": "admin.form.update",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\FormsController@update",
-    "uri": "admin/form/{form}",
-    "method": [
-      "PUT",
-      "PATCH"
-    ]
-  },
-  "admin.form.destroy": {
-    "name": "admin.form.destroy",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\FormsController@destroy",
-    "uri": "admin/form/{form}",
-    "method": [
-      "DELETE"
-    ]
-  },
-  "admin.login": {
-    "name": "admin.login",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Auth\\LoginController@showLoginForm",
-    "uri": "admin/login",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "admin.": {
-    "name": "admin.",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Auth\\LoginController@login",
-    "uri": "admin/login",
-    "method": [
-      "POST"
-    ]
-  },
-  "admin.logout": {
-    "name": "admin.logout",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Auth\\LoginController@logout",
-    "uri": "admin/logout",
-    "method": [
-      "POST"
-    ]
-  },
-  "admin.password.confirm": {
-    "name": "admin.password.confirm",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Auth\\ConfirmPasswordController@showConfirmForm",
-    "uri": "admin/password/confirm",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "admin.generated::DHYN9U8cdgudBJcs": {
-    "name": "admin.generated::DHYN9U8cdgudBJcs",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Auth\\ConfirmPasswordController@confirm",
-    "uri": "admin/password/confirm",
-    "method": [
-      "POST"
-    ]
-  },
-  "admin.user.confirmDelete": {
-    "name": "admin.user.confirmDelete",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\UserController@confirmDelete",
-    "uri": "admin/user/{user}/confirmDelete",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "admin.user.password": {
-    "name": "admin.user.password",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\UserController@password",
-    "uri": "admin/user/{user}/password",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "admin.user.change_password": {
-    "name": "admin.user.change_password",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\UserController@changePassword",
-    "uri": "admin/user/{user}/password",
-    "method": [
-      "POST"
-    ]
-  },
-  "admin.user.index": {
-    "name": "admin.user.index",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\UserController@index",
-    "uri": "admin/user",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "admin.user.create": {
-    "name": "admin.user.create",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\UserController@create",
-    "uri": "admin/user/create",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "admin.user.store": {
-    "name": "admin.user.store",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\UserController@store",
-    "uri": "admin/user",
-    "method": [
-      "POST"
-    ]
-  },
-  "admin.user.show": {
-    "name": "admin.user.show",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\UserController@show",
-    "uri": "admin/user/{user}",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "admin.user.edit": {
-    "name": "admin.user.edit",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\UserController@edit",
-    "uri": "admin/user/{user}/edit",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "admin.user.update": {
-    "name": "admin.user.update",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\UserController@update",
-    "uri": "admin/user/{user}",
-    "method": [
-      "PUT",
-      "PATCH"
-    ]
-  },
-  "admin.user.destroy": {
-    "name": "admin.user.destroy",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\UserController@destroy",
-    "uri": "admin/user/{user}",
-    "method": [
-      "DELETE"
-    ]
-  },
-  "admin.school.confirmDelete": {
-    "name": "admin.school.confirmDelete",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\SchoolsController@confirmDelete",
-    "uri": "admin/school/{school}/confirmDelete",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "admin.school.show_import": {
-    "name": "admin.school.show_import",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\SchoolsController@showImport",
-    "uri": "admin/school/import",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "admin.school.import": {
-    "name": "admin.school.import",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\SchoolsController@import",
-    "uri": "admin/school/import",
-    "method": [
-      "POST"
-    ]
-  },
-  "admin.school.schoolcategory.index": {
-    "name": "admin.school.schoolcategory.index",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\SchoolCategoriesController@index",
-    "uri": "admin/school/schoolcategory",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "admin.school.schoolcategory.create": {
-    "name": "admin.school.schoolcategory.create",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\SchoolCategoriesController@create",
-    "uri": "admin/school/schoolcategory/create",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "admin.school.schoolcategory.store": {
-    "name": "admin.school.schoolcategory.store",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\SchoolCategoriesController@store",
-    "uri": "admin/school/schoolcategory",
-    "method": [
-      "POST"
-    ]
-  },
-  "admin.school.schoolcategory.show": {
-    "name": "admin.school.schoolcategory.show",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\SchoolCategoriesController@show",
-    "uri": "admin/school/schoolcategory/{schoolcategory}",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "admin.school.schoolcategory.edit": {
-    "name": "admin.school.schoolcategory.edit",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\SchoolCategoriesController@edit",
-    "uri": "admin/school/schoolcategory/{schoolcategory}/edit",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "admin.school.schoolcategory.update": {
-    "name": "admin.school.schoolcategory.update",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\SchoolCategoriesController@update",
-    "uri": "admin/school/schoolcategory/{schoolcategory}",
-    "method": [
-      "PUT",
-      "PATCH"
-    ]
-  },
-  "admin.school.schoolcategory.destroy": {
-    "name": "admin.school.schoolcategory.destroy",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\SchoolCategoriesController@destroy",
-    "uri": "admin/school/schoolcategory/{schoolcategory}",
-    "method": [
-      "DELETE"
-    ]
-  },
-  "admin.school.index": {
-    "name": "admin.school.index",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\SchoolsController@index",
-    "uri": "admin/school",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "admin.school.create": {
-    "name": "admin.school.create",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\SchoolsController@create",
-    "uri": "admin/school/create",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "admin.school.store": {
-    "name": "admin.school.store",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\SchoolsController@store",
-    "uri": "admin/school",
-    "method": [
-      "POST"
-    ]
-  },
-  "admin.school.show": {
-    "name": "admin.school.show",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\SchoolsController@show",
-    "uri": "admin/school/{school}",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "admin.school.edit": {
-    "name": "admin.school.edit",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\SchoolsController@edit",
-    "uri": "admin/school/{school}/edit",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "admin.school.update": {
-    "name": "admin.school.update",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\SchoolsController@update",
-    "uri": "admin/school/{school}",
-    "method": [
-      "PUT",
-      "PATCH"
-    ]
-  },
-  "admin.school.destroy": {
-    "name": "admin.school.destroy",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\SchoolsController@destroy",
-    "uri": "admin/school/{school}",
-    "method": [
-      "DELETE"
-    ]
-  },
-  "admin.options.index": {
-    "name": "admin.options.index",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\OptionsController@index",
-    "uri": "admin/options",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "admin.options.store": {
-    "name": "admin.options.store",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\Admin\\OptionsController@store",
-    "uri": "admin/options",
-    "method": [
-      "POST"
-    ]
-  },
-  "login": {
-    "name": "login",
-    "domain": null,
-    "action": "Closure",
-    "uri": "login",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "logout": {
-    "name": "logout",
-    "domain": null,
-    "action": "Closure",
-    "uri": "logout",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "report.edit.record.update": {
-    "name": "report.edit.record.update",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\ReportsController@updateRecord",
-    "uri": "report/{report}/edit/{record}/update/{next}",
-    "method": [
-      "PUT"
-    ]
-  },
-  "report.edit.record": {
-    "name": "report.edit.record",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\ReportsController@editRecord",
-    "uri": "report/{report}/edit/{record}",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "report.show.record": {
-    "name": "report.show.record",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\ReportsController@showRecord",
-    "uri": "report/{report}/record/{record}",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "report.index": {
-    "name": "report.index",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\ReportsController@index",
-    "uri": "report",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "report.create": {
-    "name": "report.create",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\ReportsController@create",
-    "uri": "report/create",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "report.store": {
-    "name": "report.store",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\ReportsController@store",
-    "uri": "report",
-    "method": [
-      "POST"
-    ]
-  },
-  "report.show": {
-    "name": "report.show",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\ReportsController@show",
-    "uri": "report/{report}",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "report.edit": {
-    "name": "report.edit",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\ReportsController@edit",
-    "uri": "report/{report}/edit",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  },
-  "report.update": {
-    "name": "report.update",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\ReportsController@update",
-    "uri": "report/{report}",
-    "method": [
-      "PUT",
-      "PATCH"
-    ]
-  },
-  "report.destroy": {
-    "name": "report.destroy",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\ReportsController@destroy",
-    "uri": "report/{report}",
-    "method": [
-      "DELETE"
-    ]
-  },
-  "home": {
-    "name": "home",
-    "domain": null,
-    "action": "App\\Http\\Controllers\\DashboardController@index",
-    "uri": "home",
-    "method": [
-      "GET",
-      "HEAD"
-    ]
-  }
+    "debugbar.openhandler": {
+        "name": "debugbar.openhandler",
+        "domain": null,
+        "action": "Fruitcake\\LaravelDebugbar\\Controllers\\OpenHandlerController@handle",
+        "uri": "_debugbar/open",
+        "method": ["GET", "HEAD"]
+    },
+    "debugbar.cache.delete": {
+        "name": "debugbar.cache.delete",
+        "domain": null,
+        "action": "Fruitcake\\LaravelDebugbar\\Controllers\\CacheController@delete",
+        "uri": "_debugbar/cache/{key}",
+        "method": ["DELETE"]
+    },
+    "debugbar.queries.explain": {
+        "name": "debugbar.queries.explain",
+        "domain": null,
+        "action": "Fruitcake\\LaravelDebugbar\\Controllers\\QueriesController@explain",
+        "uri": "_debugbar/queries/explain",
+        "method": ["POST"]
+    },
+    "debugbar.clockwork": {
+        "name": "debugbar.clockwork",
+        "domain": null,
+        "action": "Fruitcake\\LaravelDebugbar\\Controllers\\OpenHandlerController@clockwork",
+        "uri": "_debugbar/clockwork/{id}",
+        "method": ["GET", "HEAD"]
+    },
+    "debugbar.assets": {
+        "name": "debugbar.assets",
+        "domain": null,
+        "action": "Fruitcake\\LaravelDebugbar\\Controllers\\AssetController@getAssets",
+        "uri": "_debugbar/assets",
+        "method": ["GET", "HEAD"]
+    },
+    "": {
+        "name": null,
+        "domain": null,
+        "action": "App\\Http\\Controllers\\SetupController@index",
+        "uri": "setup",
+        "method": ["GET", "HEAD"]
+    },
+    "cypress.factory": {
+        "name": "cypress.factory",
+        "domain": null,
+        "action": "Laracasts\\Cypress\\Controllers\\CypressController@factory",
+        "uri": "__cypress__/factory",
+        "method": ["POST"]
+    },
+    "cypress.login": {
+        "name": "cypress.login",
+        "domain": null,
+        "action": "Laracasts\\Cypress\\Controllers\\CypressController@login",
+        "uri": "__cypress__/login",
+        "method": ["POST"]
+    },
+    "cypress.logout": {
+        "name": "cypress.logout",
+        "domain": null,
+        "action": "Laracasts\\Cypress\\Controllers\\CypressController@logout",
+        "uri": "__cypress__/logout",
+        "method": ["POST"]
+    },
+    "cypress.artisan": {
+        "name": "cypress.artisan",
+        "domain": null,
+        "action": "Laracasts\\Cypress\\Controllers\\CypressController@artisan",
+        "uri": "__cypress__/artisan",
+        "method": ["POST"]
+    },
+    "cypress.run-php": {
+        "name": "cypress.run-php",
+        "domain": null,
+        "action": "Laracasts\\Cypress\\Controllers\\CypressController@runPhp",
+        "uri": "__cypress__/run-php",
+        "method": ["POST"]
+    },
+    "cypress.csrf-token": {
+        "name": "cypress.csrf-token",
+        "domain": null,
+        "action": "Laracasts\\Cypress\\Controllers\\CypressController@csrfToken",
+        "uri": "__cypress__/csrf_token",
+        "method": ["GET", "HEAD"]
+    },
+    "cypress.routes": {
+        "name": "cypress.routes",
+        "domain": null,
+        "action": "Laracasts\\Cypress\\Controllers\\CypressController@routes",
+        "uri": "__cypress__/routes",
+        "method": ["POST"]
+    },
+    "cypress.current-user": {
+        "name": "cypress.current-user",
+        "domain": null,
+        "action": "Laracasts\\Cypress\\Controllers\\CypressController@currentUser",
+        "uri": "__cypress__/current-user",
+        "method": ["POST"]
+    },
+    "boost.browser-logs": {
+        "name": "boost.browser-logs",
+        "domain": null,
+        "action": "Closure",
+        "uri": "_boost/browser-logs",
+        "method": ["POST"]
+    },
+    "dusk.login": {
+        "name": "dusk.login",
+        "domain": null,
+        "action": "Laravel\\Dusk\\Http\\Controllers\\UserController@login",
+        "uri": "_dusk/login/{userId}/{guard?}",
+        "method": ["GET", "HEAD"]
+    },
+    "dusk.logout": {
+        "name": "dusk.logout",
+        "domain": null,
+        "action": "Laravel\\Dusk\\Http\\Controllers\\UserController@logout",
+        "uri": "_dusk/logout/{guard?}",
+        "method": ["GET", "HEAD"]
+    },
+    "dusk.user": {
+        "name": "dusk.user",
+        "domain": null,
+        "action": "Laravel\\Dusk\\Http\\Controllers\\UserController@user",
+        "uri": "_dusk/user/{guard?}",
+        "method": ["GET", "HEAD"]
+    },
+    "ignition.healthCheck": {
+        "name": "ignition.healthCheck",
+        "domain": null,
+        "action": "Spatie\\LaravelIgnition\\Http\\Controllers\\HealthCheckController",
+        "uri": "_ignition/health-check",
+        "method": ["GET", "HEAD"]
+    },
+    "ignition.executeSolution": {
+        "name": "ignition.executeSolution",
+        "domain": null,
+        "action": "Spatie\\LaravelIgnition\\Http\\Controllers\\ExecuteSolutionController",
+        "uri": "_ignition/execute-solution",
+        "method": ["POST"]
+    },
+    "ignition.updateConfig": {
+        "name": "ignition.updateConfig",
+        "domain": null,
+        "action": "Spatie\\LaravelIgnition\\Http\\Controllers\\UpdateConfigController",
+        "uri": "_ignition/update-config",
+        "method": ["POST"]
+    },
+    "index": {
+        "name": "index",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\PagesController@index",
+        "uri": "/",
+        "method": ["GET", "HEAD"]
+    },
+    "setup": {
+        "name": "setup",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\SetupController@store",
+        "uri": "setup",
+        "method": ["POST"]
+    },
+    "admin.index": {
+        "name": "admin.index",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\DashboardController@index",
+        "uri": "admin",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.form.missing.csv": {
+        "name": "admin.form.missing.csv",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\FormDataMissingController",
+        "uri": "admin/form/{form}/missing/csv",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.form.missing.xlsx": {
+        "name": "admin.form.missing.xlsx",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\FormDataMissingController",
+        "uri": "admin/form/{form}/missing/xlsx",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.form.missing": {
+        "name": "admin.form.missing",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\FormDataMissingController",
+        "uri": "admin/form/{form}/missing",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.form.data.csv": {
+        "name": "admin.form.data.csv",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\FormDataController",
+        "uri": "admin/form/{form}/data/csv",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.form.data.xlsx": {
+        "name": "admin.form.data.xlsx",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\FormDataController",
+        "uri": "admin/form/{form}/data/xlsx",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.form.data": {
+        "name": "admin.form.data",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\FormDataController",
+        "uri": "admin/form/{form}/data",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.form.copy": {
+        "name": "admin.form.copy",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\FormCopyController",
+        "uri": "admin/form/{form}/copy",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.form.confirmDelete": {
+        "name": "admin.form.confirmDelete",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\FormConfirmDeleteController",
+        "uri": "admin/form/{form}/confirmDelete",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.form.active.toggle": {
+        "name": "admin.form.active.toggle",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\FormToggleActiveController",
+        "uri": "admin/form/{form}/active",
+        "method": ["PATCH"]
+    },
+    "admin.form.index": {
+        "name": "admin.form.index",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\FormsController@index",
+        "uri": "admin/form",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.form.create": {
+        "name": "admin.form.create",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\FormsController@create",
+        "uri": "admin/form/create",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.form.store": {
+        "name": "admin.form.store",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\FormsController@store",
+        "uri": "admin/form",
+        "method": ["POST"]
+    },
+    "admin.form.show": {
+        "name": "admin.form.show",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\FormsController@show",
+        "uri": "admin/form/{form}",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.form.edit": {
+        "name": "admin.form.edit",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\FormsController@edit",
+        "uri": "admin/form/{form}/edit",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.form.update": {
+        "name": "admin.form.update",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\FormsController@update",
+        "uri": "admin/form/{form}",
+        "method": ["PUT", "PATCH"]
+    },
+    "admin.form.destroy": {
+        "name": "admin.form.destroy",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\FormsController@destroy",
+        "uri": "admin/form/{form}",
+        "method": ["DELETE"]
+    },
+    "admin.login": {
+        "name": "admin.login",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Auth\\LoginController@showLoginForm",
+        "uri": "admin/login",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.": {
+        "name": "admin.",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Auth\\ConfirmPasswordController@confirm",
+        "uri": "admin/password/confirm",
+        "method": ["POST"]
+    },
+    "admin.logout": {
+        "name": "admin.logout",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Auth\\LoginController@logout",
+        "uri": "admin/logout",
+        "method": ["POST"]
+    },
+    "admin.password.confirm": {
+        "name": "admin.password.confirm",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Auth\\ConfirmPasswordController@showConfirmForm",
+        "uri": "admin/password/confirm",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.user.confirmDelete": {
+        "name": "admin.user.confirmDelete",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\UserConfirmDeleteController",
+        "uri": "admin/user/{user}/confirmDelete",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.user.password": {
+        "name": "admin.user.password",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\UserPasswordController@edit",
+        "uri": "admin/user/{user}/password",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.user.change_password": {
+        "name": "admin.user.change_password",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\UserPasswordController@update",
+        "uri": "admin/user/{user}/password",
+        "method": ["PUT"]
+    },
+    "admin.user.index": {
+        "name": "admin.user.index",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\UserController@index",
+        "uri": "admin/user",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.user.create": {
+        "name": "admin.user.create",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\UserController@create",
+        "uri": "admin/user/create",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.user.store": {
+        "name": "admin.user.store",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\UserController@store",
+        "uri": "admin/user",
+        "method": ["POST"]
+    },
+    "admin.user.show": {
+        "name": "admin.user.show",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\UserController@show",
+        "uri": "admin/user/{user}",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.user.edit": {
+        "name": "admin.user.edit",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\UserController@edit",
+        "uri": "admin/user/{user}/edit",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.user.update": {
+        "name": "admin.user.update",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\UserController@update",
+        "uri": "admin/user/{user}",
+        "method": ["PUT", "PATCH"]
+    },
+    "admin.user.destroy": {
+        "name": "admin.user.destroy",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\UserController@destroy",
+        "uri": "admin/user/{user}",
+        "method": ["DELETE"]
+    },
+    "admin.school.confirmDelete": {
+        "name": "admin.school.confirmDelete",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\SchoolConfirmDeleteController",
+        "uri": "admin/school/{school}/confirmDelete",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.school.show_import": {
+        "name": "admin.school.show_import",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\SchoolImportController@edit",
+        "uri": "admin/school/import",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.school.import": {
+        "name": "admin.school.import",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\SchoolImportController@update",
+        "uri": "admin/school/import",
+        "method": ["PUT"]
+    },
+    "admin.school.schoolcategory.index": {
+        "name": "admin.school.schoolcategory.index",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\SchoolCategoriesController@index",
+        "uri": "admin/school/schoolcategory",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.school.schoolcategory.create": {
+        "name": "admin.school.schoolcategory.create",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\SchoolCategoriesController@create",
+        "uri": "admin/school/schoolcategory/create",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.school.schoolcategory.store": {
+        "name": "admin.school.schoolcategory.store",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\SchoolCategoriesController@store",
+        "uri": "admin/school/schoolcategory",
+        "method": ["POST"]
+    },
+    "admin.school.schoolcategory.show": {
+        "name": "admin.school.schoolcategory.show",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\SchoolCategoriesController@show",
+        "uri": "admin/school/schoolcategory/{schoolcategory}",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.school.schoolcategory.edit": {
+        "name": "admin.school.schoolcategory.edit",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\SchoolCategoriesController@edit",
+        "uri": "admin/school/schoolcategory/{schoolcategory}/edit",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.school.schoolcategory.update": {
+        "name": "admin.school.schoolcategory.update",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\SchoolCategoriesController@update",
+        "uri": "admin/school/schoolcategory/{schoolcategory}",
+        "method": ["PUT", "PATCH"]
+    },
+    "admin.school.schoolcategory.destroy": {
+        "name": "admin.school.schoolcategory.destroy",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\SchoolCategoriesController@destroy",
+        "uri": "admin/school/schoolcategory/{schoolcategory}",
+        "method": ["DELETE"]
+    },
+    "admin.school.index": {
+        "name": "admin.school.index",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\SchoolController@index",
+        "uri": "admin/school",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.school.create": {
+        "name": "admin.school.create",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\SchoolController@create",
+        "uri": "admin/school/create",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.school.store": {
+        "name": "admin.school.store",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\SchoolController@store",
+        "uri": "admin/school",
+        "method": ["POST"]
+    },
+    "admin.school.show": {
+        "name": "admin.school.show",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\SchoolController@show",
+        "uri": "admin/school/{school}",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.school.edit": {
+        "name": "admin.school.edit",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\SchoolController@edit",
+        "uri": "admin/school/{school}/edit",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.school.update": {
+        "name": "admin.school.update",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\SchoolController@update",
+        "uri": "admin/school/{school}",
+        "method": ["PUT", "PATCH"]
+    },
+    "admin.school.destroy": {
+        "name": "admin.school.destroy",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\SchoolController@destroy",
+        "uri": "admin/school/{school}",
+        "method": ["DELETE"]
+    },
+    "admin.teacher.show_import": {
+        "name": "admin.teacher.show_import",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\TeacherImportController@edit",
+        "uri": "admin/teacher/import",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.teacher.import": {
+        "name": "admin.teacher.import",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\TeacherImportController@update",
+        "uri": "admin/teacher/import",
+        "method": ["PUT"]
+    },
+    "admin.teacher.confirmDelete": {
+        "name": "admin.teacher.confirmDelete",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\TeacherConfirmDeleteController",
+        "uri": "admin/teacher/{teacher}/confirmDelete",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.teacher.index": {
+        "name": "admin.teacher.index",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\TeacherController@index",
+        "uri": "admin/teacher",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.teacher.create": {
+        "name": "admin.teacher.create",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\TeacherController@create",
+        "uri": "admin/teacher/create",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.teacher.store": {
+        "name": "admin.teacher.store",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\TeacherController@store",
+        "uri": "admin/teacher",
+        "method": ["POST"]
+    },
+    "admin.teacher.edit": {
+        "name": "admin.teacher.edit",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\TeacherController@edit",
+        "uri": "admin/teacher/{teacher}/edit",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.teacher.update": {
+        "name": "admin.teacher.update",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\TeacherController@update",
+        "uri": "admin/teacher/{teacher}",
+        "method": ["PUT", "PATCH"]
+    },
+    "admin.teacher.destroy": {
+        "name": "admin.teacher.destroy",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\TeacherController@destroy",
+        "uri": "admin/teacher/{teacher}",
+        "method": ["DELETE"]
+    },
+    "admin.other_teacher.index": {
+        "name": "admin.other_teacher.index",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\OtherTeacherController@index",
+        "uri": "admin/other_teacher",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.options.index": {
+        "name": "admin.options.index",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\OptionsController@index",
+        "uri": "admin/options",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.options.store": {
+        "name": "admin.options.store",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\OptionsController@store",
+        "uri": "admin/options",
+        "method": ["POST"]
+    },
+    "admin.list.show_import": {
+        "name": "admin.list.show_import",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\SelectionListImportController@edit",
+        "uri": "admin/selection_list/import",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.list.import": {
+        "name": "admin.list.import",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\SelectionListImportController@update",
+        "uri": "admin/selection_list/import",
+        "method": ["PUT"]
+    },
+    "admin.list.confirmDelete": {
+        "name": "admin.list.confirmDelete",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\SelectionListConfirmDeleteController",
+        "uri": "admin/selection_list/{selection_list}/confirmDelete",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.list.copy": {
+        "name": "admin.list.copy",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\SelectionListCopyController",
+        "uri": "admin/selection_list/{selection_list}/copy",
+        "method": ["POST"]
+    },
+    "admin.list.index": {
+        "name": "admin.list.index",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\SelectionListController@index",
+        "uri": "admin/selection_list",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.list.create": {
+        "name": "admin.list.create",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\SelectionListController@create",
+        "uri": "admin/selection_list/create",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.list.store": {
+        "name": "admin.list.store",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\SelectionListController@store",
+        "uri": "admin/selection_list",
+        "method": ["POST"]
+    },
+    "admin.list.edit": {
+        "name": "admin.list.edit",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\SelectionListController@edit",
+        "uri": "admin/selection_list/{selection_list}/edit",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.list.update": {
+        "name": "admin.list.update",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\SelectionListController@update",
+        "uri": "admin/selection_list/{selection_list}",
+        "method": ["PUT", "PATCH"]
+    },
+    "admin.list.destroy": {
+        "name": "admin.list.destroy",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\SelectionListController@destroy",
+        "uri": "admin/selection_list/{selection_list}",
+        "method": ["DELETE"]
+    },
+    "admin.report.download": {
+        "name": "admin.report.download",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\FormFileDownloadController",
+        "uri": "admin/download/{form}/{category}/{categoryId}/{record}/{fieldId}",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.report.downloadAllFiles": {
+        "name": "admin.report.downloadAllFiles",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\FormFilesDownloadController",
+        "uri": "admin/download_all/{form}",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.accepted_filetype.index": {
+        "name": "admin.accepted_filetype.index",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\AcceptedFiletypeController@index",
+        "uri": "admin/accepted_filetype",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.accepted_filetype.create": {
+        "name": "admin.accepted_filetype.create",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\AcceptedFiletypeController@create",
+        "uri": "admin/accepted_filetype/create",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.accepted_filetype.store": {
+        "name": "admin.accepted_filetype.store",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\AcceptedFiletypeController@store",
+        "uri": "admin/accepted_filetype",
+        "method": ["POST"]
+    },
+    "admin.accepted_filetype.edit": {
+        "name": "admin.accepted_filetype.edit",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\AcceptedFiletypeController@edit",
+        "uri": "admin/accepted_filetype/{accepted_filetype}/edit",
+        "method": ["GET", "HEAD"]
+    },
+    "admin.accepted_filetype.update": {
+        "name": "admin.accepted_filetype.update",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\AcceptedFiletypeController@update",
+        "uri": "admin/accepted_filetype/{accepted_filetype}",
+        "method": ["PUT", "PATCH"]
+    },
+    "admin.accepted_filetype.destroy": {
+        "name": "admin.accepted_filetype.destroy",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\Admin\\AcceptedFiletypeController@destroy",
+        "uri": "admin/accepted_filetype/{accepted_filetype}",
+        "method": ["DELETE"]
+    },
+    "login": {
+        "name": "login",
+        "domain": null,
+        "action": "Closure",
+        "uri": "login",
+        "method": ["GET", "HEAD"]
+    },
+    "logout": {
+        "name": "logout",
+        "domain": null,
+        "action": "Closure",
+        "uri": "logout",
+        "method": ["GET", "HEAD"]
+    },
+    "report.record.destroy": {
+        "name": "report.record.destroy",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\ReportRecordController@destroy",
+        "uri": "report/{report}/record/{record}",
+        "method": ["DELETE"]
+    },
+    "report.edit.record.update": {
+        "name": "report.edit.record.update",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\ReportRecordController@update",
+        "uri": "report/{report}/edit/{record}/update/{next}",
+        "method": ["PUT"]
+    },
+    "report.edit.record": {
+        "name": "report.edit.record",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\ReportRecordController@edit",
+        "uri": "report/{report}/edit/{record}",
+        "method": ["GET", "HEAD"]
+    },
+    "report.show.record": {
+        "name": "report.show.record",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\ReportRecordController@show",
+        "uri": "report/{report}/record/{record}",
+        "method": ["GET", "HEAD"]
+    },
+    "report.download": {
+        "name": "report.download",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\ReportFileDownloadController",
+        "uri": "download/{report}/{fieldId}/{record}",
+        "method": ["GET", "HEAD"]
+    },
+    "report.index": {
+        "name": "report.index",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\ReportsController@index",
+        "uri": "report",
+        "method": ["GET", "HEAD"]
+    },
+    "report.create": {
+        "name": "report.create",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\ReportsController@create",
+        "uri": "report/create",
+        "method": ["GET", "HEAD"]
+    },
+    "report.store": {
+        "name": "report.store",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\ReportsController@store",
+        "uri": "report",
+        "method": ["POST"]
+    },
+    "report.show": {
+        "name": "report.show",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\ReportsController@show",
+        "uri": "report/{report}",
+        "method": ["GET", "HEAD"]
+    },
+    "report.edit": {
+        "name": "report.edit",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\ReportsController@edit",
+        "uri": "report/{report}/edit",
+        "method": ["GET", "HEAD"]
+    },
+    "report.update": {
+        "name": "report.update",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\ReportsController@update",
+        "uri": "report/{report}",
+        "method": ["PUT", "PATCH"]
+    },
+    "report.destroy": {
+        "name": "report.destroy",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\ReportsController@destroy",
+        "uri": "report/{report}",
+        "method": ["DELETE"]
+    },
+    "home": {
+        "name": "home",
+        "domain": null,
+        "action": "App\\Http\\Controllers\\DashboardController@index",
+        "uri": "home",
+        "method": ["GET", "HEAD"]
+    }
 }

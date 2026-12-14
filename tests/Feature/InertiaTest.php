@@ -96,7 +96,10 @@ it('keeps validation errors available for inertia pages', function (): void {
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
             ->component('Smoke', false)
-            ->where('errors.title', 'Ο τίτλος είναι υποχρεωτικός'));
+            // Το HandleInertiaRequests ορίζει $withAllErrors = true, οπότε κάθε
+            // πεδίο παραδίδεται ως πίνακας μηνυμάτων (όπως το $errors->get()
+            // του Blade) και όχι ως το πρώτο μήνυμα μεμονωμένα.
+            ->where('errors.title', ['Ο τίτλος είναι υποχρεωτικός']));
 });
 
 it('answers inertia requests with the page props as json', function (): void {

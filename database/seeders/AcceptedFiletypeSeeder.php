@@ -24,10 +24,12 @@ class AcceptedFiletypeSeeder extends Seeder
         ];
 
         foreach ($types as $type) {
-            AcceptedFiletype::create([
-                'extension' => $type[0],
-                'description' => $type[1],
-            ]);
+            // idempotent: το `php artisan db:seed` μπορεί να τρέξει περισσότερο
+            // από μία φορά (π.χ. τα e2e) χωρίς να χτυπά unique constraint
+            AcceptedFiletype::firstOrCreate(
+                ['extension' => $type[0]],
+                ['description' => $type[1]]
+            );
         }
     }
 }

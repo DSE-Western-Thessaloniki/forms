@@ -9,8 +9,9 @@ use App\Models\Form;
 use App\Services\FileService;
 use App\Services\FormDataTableService;
 use Illuminate\Container\Attributes\RouteParameter;
-use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 final class FormDataController extends Controller
@@ -20,7 +21,7 @@ final class FormDataController extends Controller
     /**
      * Handle the incoming request.
      */
-    public function __invoke(Form $form, Request $request, #[RouteParameter('format')] ?string $format): BinaryFileResponse|View
+    public function __invoke(Form $form, Request $request, #[RouteParameter('format')] ?string $format): BinaryFileResponse|InertiaResponse
     {
         return match ($format) {
             'csv' => $this->handleCSV($form),
@@ -51,7 +52,7 @@ final class FormDataController extends Controller
         return response()->download($fname);
     }
 
-    private function handleDefault(Form $form): View
+    private function handleDefault(Form $form): InertiaResponse
     {
         $noPagination = request('noPagination');
         $form->load('form_fields');
@@ -67,10 +68,18 @@ final class FormDataController extends Controller
                 ->create($form);
         }
 
-        return view('admin.form.data')
-            ->with('dataTable', $dataTable)
-            ->with('dataTableColumns', $dataTableColumns)
-            ->with('form', $form)
-            ->with('links', $links);
+        return Inertia::render('Admin/Form/Data', [
+            'form' => [
+                'id' => $form->id,
+                // Ίδιο με το Blade: `$form->form_fields->where('type', TYPE_FILE) !== null`.
+                // Η `where()` επιστρέφει Collection (ποτέ null), οπότε η σύγκριση
+                // ήταν πάντα αληθές και ο σύνδεσμος εμφανίζεται πάντα.
+                'has_field_with_files' => true,
+            ],
+            'dataTableColumns' => $dataTableColumns,
+            'dataTable' => $dataTable,
+            // Ίδιο με το {!! $links !!} του Blade (HTML της σελιδοποίησης)
+            'links' => $links?->toHtml(),
+        ]);
     }
 }

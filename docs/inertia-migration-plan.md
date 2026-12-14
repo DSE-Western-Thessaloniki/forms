@@ -5,14 +5,14 @@
 
 ## Αποφάσεις
 
-| Θέμα | Απόφαση |
-| --- | --- |
-| Εμβέλεια | Ολόκληρη η εφαρμογή (admin + δημόσια + auth) |
-| Στρατηγική | Σταδιακή, σελίδα-σελίδα (Inertia συνυπάρχει με Blade) |
-| UI | Ίδιο Bootstrap markup 1:1 (καμία αλλαγή στην εμφάνιση) |
-| Ενημερώσεις | Inertia partial reloads (`only`, `preserveState`, `preserveScroll`) |
-| Δοκιμές | Ένα PR ανά φάση |
-| Toggle φόρμας | Μετάβαση σε `PATCH /admin/form/{form}/active` |
+| Θέμα          | Απόφαση                                                             |
+| ------------- | ------------------------------------------------------------------- |
+| Εμβέλεια      | Ολόκληρη η εφαρμογή (admin + δημόσια + auth)                        |
+| Στρατηγική    | Σταδιακή, σελίδα-σελίδα (Inertia συνυπάρχει με Blade)               |
+| UI            | Ίδιο Bootstrap markup 1:1 (καμία αλλαγή στην εμφάνιση)              |
+| Ενημερώσεις   | Inertia partial reloads (`only`, `preserveState`, `preserveScroll`) |
+| Δοκιμές       | Ένα PR ανά φάση                                                     |
+| Toggle φόρμας | Μετάβαση σε `PATCH /admin/form/{form}/active`                       |
 
 ## Τρέχουσα κατάσταση
 
@@ -22,11 +22,12 @@
 - Οι Vue components είναι globally registered· το `resources/ts/app.ts` κάνει mount στο `#app`
   σε δύο λειτουργίες: Inertia (για τις σελίδες στα `resources/ts/pages`) και legacy fallback
   (για τις Blade σελίδες που δεν έχουν μετατραπεί ακόμη)
-- Μετατραμμένο μέχρι τώρα: `admin/form/index` (Inertia) — υπόλοιπα ~60 Blade files
-  (~35 στο admin)· το παλιό `admin/form/index.blade.php` (371 γραμμές με inline SQL) διαγράφηκε
+- Μετατραμμένο μέχρι τώρα: **όλο το admin** (0 Blade αρχεία στα `resources/views/admin`,
+  από ~35) + dashboard· απομένουν ~22 Blade files (δημόσια περιοχή/auth/setup — PR4/PR5)
 - #135 κλειστό: `PATCH /admin/form/{form}/active` + Inertia partial reload, χωρίς redirect
 - Ziggy: `@routes` (όλες οι διαδρομές) στο root template `resources/views/app.blade.php`
 - Δοκιμές: Pest (53 `assertSee`), Dusk browser tests, Cypress (βασίζεται στο `test-data-id`)
+- Όλα τα 6 e2e specs περνούν (9 tests) μετά τις διορθώσεις που περιγράφονται παρακάτω
 
 ## PR 1 — Inertia scaffolding (χωρίς ορατή αλλαγή) ✅
 
@@ -74,7 +75,8 @@
 - [x] Ενημέρωση Pest tests (`tests/Feature/RouteAdminFormTest.php`: GET → PATCH,
       `assertInertia` για HTML, `assertJsonPath`/`assertJsonMissingPath` για X-Inertia JSON)
 - [x] Cypress spec `cypress/e2e/06-form-active-toggle.cy.ts` που αποδεικνύει ότι δεν
-      γίνεται reload (περνά· τα 04/05 αποτυγχάνουν από προϋπάρχοντα λόγους, βλ. Ρίσκοι)
+      γίνεται reload· στο PR3 διορθώθηκαν και τα 04/05 (βλ. «Διορθώσεις που έκαναν
+      τα e2e εκτελέσιμα») και **όλα τα 6 specs περνούν**
 - [x] Ρυθμίσεις layout: `#app:not(.container-fluid)` στο `_custom.scss` (η ρίζα Inertia
       χρειάζεται `flex`/`column`/`flex: 1 0 auto` για να μένει το footer κάτω)
 - [x] `useSharedProps()` διορθώθηκε — το `usePage()` επιστρέφει reactive accessor και όχι
@@ -82,13 +84,25 @@
 
 ## PR 3 — Υπόλοιπο admin
 
-- [ ] Index pages: users, teachers, other_teacher, schools, school categories, lists,
+- [x] Index pages: users, teachers, other_teacher, schools, school categories, lists,
       accepted filetypes, options
-- [ ] confirm_delete pages
-- [ ] create/edit/import (`session('errors')` → Inertia `errors` prop)
-- [ ] form show/edit/create (wrap `vform-component`)
-- [ ] form data/missing tables
-- [ ] dashboard
+- [x] confirm_delete pages (5×) → κοινή σελίδα `Admin/ConfirmDelete.vue` + 5 invokable
+      controllers (το preset `arch()->preset()->laravel()` δεν επιτρέπει πρόσθετα public
+      methods στους controllers)· οι έλεγχοι δικαιωμάτων της φόρμας εξαγήηκαν στο
+      `App\Services\FormAccessService` (πριν: ιδιωτικές μέθοδοι του `FormsController`)
+- [x] create/edit/import σελίδες (`session('errors')` → Inertia shared `errors`·
+      5 νέες σελίδες `resources/ts/pages/Admin/**/{Create,Edit,Import}.vue`) — με το
+      `HandleInertiaRequests` να στέλνει `$withAllErrors = true` + `old`, για να
+      δουλεύουν τα validation errors χωρίς redirect
+- [x] form show/edit/create (`Admin/Form/{Show,Edit,Create}.vue` wrap του
+      `vform-component`· `FormsController::create/show/edit` → `InertiaResponse`)·
+      η αλλαγή `:restricted="form.active"` παραμένει ίδια με το παλιό Blade
+- [x] form data/missing (`Admin/Form/{Data,Missing}.vue`·
+      `FormDataController::handleDefault` / `FormDataMissingController::handleDefault`
+      → `InertiaResponse`)· το `assertSee` του `RouteAdminFormTest` γίνεται `assertInertia`
+      (το `json_encode` της Inertia αποδρασιμοποιεί τα μη-ASCII σε `\uXXXX`)
+- [x] dashboard (`/admin` + `/home` → `Home.vue`)
+- [x] Διορθώσεις σφαλμάτων που έκαναν τα e2e εκτελέσιμα (βλ. παρακάτω)
 
 ## PR 4 — Δημόσια περιοχή, auth, setup
 
@@ -110,15 +124,52 @@
 - Arch tests: κάθε νέα κλάση πρέπει να είναι `final` + `strict_types`
 - 53 `assertSee` → τα δομικά γίνονται `assertInertia`
 
+## Διορθώσεις που έκαναν τα e2e εκτελέσιμα (PR3)
+
+Όλα τα 6 specs τρέχουν πλέον καθαρά (`npx cypress run --e2e` → ✔ 9 tests). Ήταν όλα
+προϋπάρχοντα θέματα (επαληθεύτηκε με A/B στο HEAD πριν τις αλλαγές):
+
+- **Cypress config σε ESM**: το `package.json` έχει `"type": "module"`, οπότε το
+  `cypress.config.ts` (`require`/CJS) έπεφτε με `ReferenceError: require is not defined`
+  → `cypress.config.ts` γίνεται `import plugin from "./cypress/plugins/index"` +
+  `setupNodeEvents: plugin`, το `cypress/plugins/index.ts` γίνεται `export default`
+  (χωρίς `@cypress/vite-dev-server` που δεν είναι εγκατεστημένο — η σύγχρονη API είναι
+  `component.devServer`), το `swap-env.js` γίνεται ESM, αφαιρείται το παρωχημένο
+  `experimentalSessionAndOrigin`. Ο δυαδικός του Cypress εγκαταστάθηκε (`npx cypress install`).
+- **e2e 04**: το select τύπου πεδίου προσδιορίζεται ρητά
+  (`select[name$='[type]']` — το `.last()` έπιανε ένα advanced-options `show_when` select)·
+  το `#notes` διορθώνεται σε `.main-editor` (το κρυφό `<textarea name="notes">` ενημερώνεται
+  από τον contenteditable κειμενογράφο του MarkdownEditor).
+- **e2e 05**: (α) η φόρμα δημιουργείται ενεργή και σε ενεργή φόρμα δεν εμφανίζονται τα
+  handles μεταφοράς (`restricted`) — προστίθεται βήμα απενεργοποίησης από τη λίστα·
+  (β) το κουμπί αποθήκευσης της σελίδας επεξεργασίας δεν έχει `test-data-id="btn-save"`
+  (ούτε στο παλιό Blade) → βρίσκεται με `cy.contains("button[type='submit']", "Αποθήκευση")`·
+  (γ) προστίθεται ενδιάμεση οπτική επαλήθευση ότι το παιδί μετακινήθηκε πριν την αποθήκευση.
+- **`dragTo` (cypress/support/commands.ts) ξαναγραμμένο**: το Sortable.js (μέσω vuedraggable)
+  τρέχει σε native λειτουργία — ακούει `pointerdown` (το `supportPointer` είναι true) και
+  μετά περιμένει HTML5 drag & drop events. Το παλιό helper στέλνε `mousedown/mousemove/mouseup`
+  που δεν ξεκινούσε καθόλου τη μεταφορά. Το νέο: `pointerdown` στο handle → `dragstart` →
+  `cy.wait(80)` (το `_dragStarted` τρέχει στο επόμενο tick) → `dragenter`/`dragover` (60% ύψος,
+  ώστε να περάσει το κατώφλι swap) → `drop` → `dragend`, με `DataTransfer`/`DragEvent` από τον
+  πραγματικό παράγοντα του παραθύρου.
+- **`max_execution_time`**: το `TestDataSeeder` χρειάζεται ~36s > προεπιλεγμένα 30s →
+  500 στο `POST /__cypress__/artisan`. Προστέθηκε `max_execution_time = 120` στο
+  `docker/8.4/php.ini` (αντιγράφεται στο `/etc/php/8.4/cli/conf.d/99-sail.ini`).
+- **`FormSeeder`**: `$sequence % 11` → `$sequence->index % 11` (η στιγμή δεν υποστηρίζει
+  `%` → fatal κατά του seeding).
+- **`FormsController::store/update`**: `explode(',', $request->input('categories'))` →
+  `?? ''` (500 όταν δεν επιλέγεται κατηγορία).
+- **`AcceptedFiletypeSeeder`**: γίνεται `firstOrCreate` (η εκτέλεση δύο φορών έδινε
+  duplicate key).
+- **`UserPasswordController`**: η αλλαγή κωδικού έστελνε `_method=PUT` σε POST διαδρομή
+  (405) — διορθώθηκε σε κανονική ενημέρωση.
+
+Σημείωση ελέγχων: το `./vendor/bin/pint` έχει προϋπάρχοντα αποτυγχανόμενα αρχεία σε όλο το
+δέντρο → τρέχει μόνο στα αλλαγμένα αρχεία· το PHPStan παραμένει στο baseline 11
+(προϋπάρχοντα σφάλματα σε άσχολα αρχεία).
+
 ## Γνωστά προϋπάρχοντα (δεν προέκυψαν από τη μετατροπή)
 
-- `cypress.config.ts` καλεί το `cypress/plugins/index.ts` με CJS `require`, ενώ το
-  `package.json` έχει `"type": "module"` → `ReferenceError: require is not defined` και
-  **κανένα** e2e δεν τρέχει ως έχει. Το spec 06 εκτελέστηκε με προσωρινό config που
-  αντικαθιστά το `setupNodeEvents` (το αρχείο επανήλθε ως έχει).
-- e2e 04: αποτυγχάνει στο `#notes` (δεν υπάρχει πια στη φόρμα δημιουργίας).
-- e2e 05: αποτυγχάνει στο «Η φόρμα δημιουργήθηκε» — χωρίς επιλεγμένη κατηγορία το
-  `FormsController::store()` πετά `explode()` σε `null` (500).
 - `Tests\Feature\RouteAdminTeacherTest > it can access the teacher panel as admin (use filter)`
   αποτυγχάνει περιστασιακά (ομώνυμα από το factory) — μεμονωμένα και σε πλήρη εκτέλεση
   είναι πράσινο.

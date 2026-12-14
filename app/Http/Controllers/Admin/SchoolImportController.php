@@ -9,19 +9,20 @@ use App\Models\School;
 use App\Models\SchoolCategory;
 use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
-use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 
 final class SchoolImportController extends Controller
 {
     /**
      * Display the specified resource.
      */
-    public function edit(): View
+    public function edit(): InertiaResponse
     {
-        return view('admin.school.import');
+        return Inertia::render('Admin/School/Import');
     }
 
     /**

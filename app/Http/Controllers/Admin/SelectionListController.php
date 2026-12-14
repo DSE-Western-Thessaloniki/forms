@@ -10,10 +10,11 @@ use App\Http\Requests\UpdateSelectionListRequest;
 use App\Models\SelectionList;
 use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
-use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 
 final class SelectionListController extends Controller
 {
@@ -27,8 +28,11 @@ final class SelectionListController extends Controller
 
     /**
      * Display a listing of the resource.
+     *
+     * Οι μετρήσεις και οι έλεγχοι δικαιωμάτων υπολογίζονται εδώ, αντί για τα
+     * προηγούμενα μπλοκ @php και τις N+1 ερωτήσεις μέσα στο Blade template.
      */
-    public function index(Request $request): View
+    public function index(Request $request): InertiaResponse
     {
         $filter = $request->input('filter');
         if ($filter) {
@@ -44,17 +48,49 @@ final class SelectionListController extends Controller
                 ->paginate(15);
         }
 
-        return view('admin.list.index')
-            ->with('lists', $lists)
-            ->with('filter', $filter);
+        $user = $request->user();
+
+        // Οι στήλες created_by/updated_by υπάρχουν στον πίνακα, οπότε το
+        // $list->created_by επιστρέφει το id και όχι τη σχέση — χρησιμοποιούμε
+        // την ήδη φορτωμένη (eager) σχέση μέσω του getRelationValue().
+        $items = $lists->getCollection()->map(function (SelectionList $list) use ($user): array {
+            $createdBy = $list->getRelationValue('created_by');
+            $updatedBy = $list->getRelationValue('updated_by');
+
+            return [
+                'id' => $list->id,
+                'name' => $list->name,
+                'active' => $list->active,
+                'items_count' => substr_count((string) $list->data, '"id"'),
+                'created_by_name' => $createdBy instanceof User ? $createdBy->name : null,
+                'updated_by_name' => $updatedBy instanceof User ? $updatedBy->name : null,
+                'can_update' => $user !== null && $user->can('update', $list),
+                'can_delete' => $user !== null && $user->can('delete', $list),
+            ];
+        })->values();
+
+        return Inertia::render('Admin/List/Index', [
+            // Προσαρμοσμένα δεδομένα αντί για τον paginator, ώστε τα props να
+            // έχουν την ίδια μορφή με τις υπόλοιπες σελίδες λίστας.
+            'lists' => [
+                'current_page' => $lists->currentPage(),
+                'data' => $items->all(),
+                'from' => $lists->firstItem(),
+                'last_page' => $lists->lastPage(),
+                'links' => $lists->linkCollection()->toArray(),
+                'per_page' => $lists->perPage(),
+                'total' => $lists->total(),
+            ],
+            'filter' => (string) ($filter ?? ''),
+        ]);
     }
 
     /**
      * Show the form for creating a new resource.
      */
-    public function create(): View
+    public function create(): InertiaResponse
     {
-        return view('admin.list.create');
+        return Inertia::render('Admin/List/Create');
     }
 
     /**
@@ -85,9 +121,16 @@ final class SelectionListController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(SelectionList $selectionList): View
+    public function edit(SelectionList $selectionList): InertiaResponse
     {
-        return view('admin.list.edit', ['selectionList' => $selectionList]);
+        return Inertia::render('Admin/List/Edit', [
+            'selection_list' => [
+                'id' => $selectionList->id,
+                'name' => $selectionList->name,
+                'active' => (bool) $selectionList->active,
+                'data' => (string) $selectionList->data,
+            ],
+        ]);
     }
 
     /**

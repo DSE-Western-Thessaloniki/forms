@@ -61,7 +61,10 @@ class FormSeeder extends Seeder
                 FormField::factory()
                     ->count(15)
                     ->state(new Sequence(function ($sequence) {
-                        $type = $sequence % 11;
+                        // Σε αυτό το version του Laravel η callback παίρνει το
+                        // αντικείμενο Sequence (όπως και στα tests/Pest.php) και
+                        // όχι το index → το `$sequence % 11` έριχνε TypeError.
+                        $type = $sequence->index % 11;
 
                         // Αν ο τύπος του πεδίου χρειάζεται επιπλέον επιλογές
                         if (in_array($type, [2, 3, 4])) {
