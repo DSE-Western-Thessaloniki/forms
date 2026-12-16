@@ -128,9 +128,8 @@ it('cannot delete a record without permission (user not in schools)', function (
             'active' => true,
         ]);
 
-    $this->delete('/report/'.$form->id.'/record/0')
-        ->assertOk()
-        ->assertSee('Σφάλμα');
+    $response = $this->delete('/report/'.$form->id.'/record/0')->assertOk();
+    assertPageDenied($response);
 });
 
 it('cannot delete a record without permission (user has no rights)', function (): void {

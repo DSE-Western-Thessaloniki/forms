@@ -9,8 +9,10 @@ use App\Http\Traits\UsesCasAccessFiltering;
 use App\Http\Traits\UsesFileFiltering;
 use App\Models\Form;
 use App\Models\FormField;
-use Illuminate\Contracts\View\View;
+use App\Services\ReportViewService;
 use Illuminate\Http\RedirectResponse;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 
 final class ReportRecordController extends Controller
 {
@@ -19,43 +21,21 @@ final class ReportRecordController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id, int $record): View|RedirectResponse
+    public function show(string $id, int $record, ReportViewService $views): InertiaResponse|RedirectResponse
     {
         $form = Form::where('active', true)->find($id);
         if ($form) {
             $access = $this->school_or_teacher_has_access($form);
             if (is_bool($access)) {
                 if ($access) {
-                    $school = session()->get('school');
-                    $teacher = session()->get('teacher');
-                    $other_teacher = session()->get('other_teacher');
-                    if ($school !== null) { // Σχολείο
-                        $record_data = $form->data()->where('school_id', $school->id)->where('record', $record)->get();
-                    } elseif ($teacher !== null) { // Εκπαιδευτικός
-                        $record_data = $form->data()->where('teacher_id', $teacher->id)->where('record', $record)->get();
-                    } else {
-                        $record_data = $form->data()->where('other_teacher_id', $other_teacher->id)->where('record', $record)->get();
-                    }
-
-                    $data_dict = [];
-                    foreach ($record_data as $item) {
-                        $data_dict[$item->form_field_id] = $item->data;
-                    }
-
-                    return view('report.show')
-                        ->with('form', $form)
-                        ->with('record', $record)
-                        ->with('data_dict', $data_dict)
-                        ->with('school', $school)
-                        ->with('teacher', $teacher)
-                        ->with('other_teacher', $other_teacher);
+                    return Inertia::render('Report/Show', $views->showProps($form, $record));
                 }
 
                 return to_route('report.index')->with('error', 'Δεν έχετε δικαίωμα πρόσβασης στη φόρμα');
             }
 
             // Εφόσον ήρθαμε ως εδώ ο λογαριασμός δεν ανήκει σε σχολείο.
-            // Επέστρεψε το view που μας επέστρεψε η συνάρτηση.
+            // Επέστρεψε το response που μας επέστρεψε η συνάρτηση.
             return $access;
         }
 
@@ -65,7 +45,7 @@ final class ReportRecordController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(string $id, int $record): View|RedirectResponse
+    public function edit(string $id, int $record, ReportViewService $views): InertiaResponse|RedirectResponse
     {
         $form = Form::with('form_fields')
             ->where('active', true)
@@ -75,29 +55,7 @@ final class ReportRecordController extends Controller
             if (is_bool($access)) {
                 if ($access) {
                     if ($form->multiple) {
-                        $school = session()->get('school');
-                        $teacher = session()->get('teacher');
-                        $other_teacher = session()->get('other_teacher');
-                        if ($school !== null) { // Σχολείο
-                            $record_data = $form->data()->where('school_id', $school->id)->where('record', $record)->get();
-                        } elseif ($teacher !== null) { // Εκπαιδευτικός
-                            $record_data = $form->data()->where('teacher_id', $teacher->id)->where('record', $record)->get();
-                        } else {
-                            $record_data = $form->data()->where('other_teacher_id', $other_teacher->id)->where('record', $record)->get();
-                        }
-
-                        $data_dict = [];
-                        foreach ($record_data as $item) {
-                            $data_dict[$item->form_field_id] = $item->data;
-                        }
-
-                        return view('report.edit')
-                            ->with('form', $form)
-                            ->with('record', $record)
-                            ->with('data_dict', $data_dict)
-                            ->with('school', $school)
-                            ->with('teacher', $teacher)
-                            ->with('other_teacher', $other_teacher);
+                        return Inertia::render('Report/Edit', $views->editProps($form, $record));
                     }
 
                     return to_route('report.index')->with('error', 'Η φόρμα δεν δέχεται πολλαπλές απαντήσεις');
@@ -107,7 +65,7 @@ final class ReportRecordController extends Controller
             }
 
             // Εφόσον ήρθαμε ως εδώ ο λογαριασμός δεν ανήκει σε σχολείο.
-            // Επέστρεψε το view που μας επέστρεψε η συνάρτηση.
+            // Επέστρεψε το response που μας επέστρεψε η συνάρτηση.
             return $access;
         }
 
@@ -122,7 +80,7 @@ final class ReportRecordController extends Controller
     /**
      * Update the specified resource in storage and move to the "next" record.
      */
-    public function update(UpdateReportRequest $request, string $id, int $record, int|string $next): RedirectResponse|View
+    public function update(UpdateReportRequest $request, string $id, int $record, int|string $next): RedirectResponse
     {
         $form = Form::with('form_fields')->where('active', true)->find($id);
         if ($form) {
@@ -282,7 +240,7 @@ final class ReportRecordController extends Controller
         return to_route('report.index')->with('error', 'Λάθος αναγνωριστικό φόρμας');
     }
 
-    public function destroy(string $report, int $record): RedirectResponse|View
+    public function destroy(string $report, int $record): RedirectResponse
     {
         $form = Form::where('active', true)->find($report);
         if ($form) {

@@ -36,7 +36,8 @@ it('cannot access reports as user logged in through cas if access is disabled (t
     Option::where('name', 'allow_teacher_login')
         ->update(['value' => '0']);
 
-    $this->get('/report')->assertViewIs('pages.deny_access');
+    $response = $this->get('/report');
+    assertPageDenied($response);
 
     $form = Form::factory()
         ->for(User::factory()->admin())
@@ -55,14 +56,15 @@ it('cannot access reports as user logged in through cas if access is disabled (t
             'active' => true,
         ]);
 
-    $this->get('/report/'.$form->id)->assertViewIs('pages.deny_access');
+    $response = $this->get('/report/'.$form->id);
+    assertPageDenied($response);
 
     $fields = FormField::all();
     $newValues = $fields->flatMap(fn ($field): array => [
         "f{$field->id}" => "value{$field->id}",
     ]);
     $response = $this->put('/report/'.$form->id, $newValues->toArray());
-    $response->assertViewIs('pages.deny_access');
+    assertPageDenied($response);
     expect(FormFieldData::count())->toBe(0);
 });
 
@@ -73,7 +75,8 @@ it('cannot access reports as user logged in through cas if access is disabled (o
     Option::where('name', 'allow_all_teachers')
         ->update(['value' => '0']);
 
-    $this->get('/report')->assertViewIs('pages.deny_access');
+    $response = $this->get('/report');
+    assertPageDenied($response);
 
     $form = Form::factory()
         ->for(User::factory()->admin())
@@ -93,14 +96,15 @@ it('cannot access reports as user logged in through cas if access is disabled (o
             'active' => true,
         ]);
 
-    $this->get('/report/'.$form->id)->assertViewIs('pages.deny_access');
+    $response = $this->get('/report/'.$form->id);
+    assertPageDenied($response);
 
     $fields = FormField::all();
     $newValues = $fields->flatMap(fn ($field): array => [
         "f{$field->id}" => "value{$field->id}",
     ]);
     $response = $this->put('/report/'.$form->id, $newValues->toArray());
-    $response->assertViewIs('pages.deny_access');
+    assertPageDenied($response);
     expect(FormFieldData::count())->toBe(0);
 });
 
@@ -111,10 +115,8 @@ it('cannot access reports as teacher (not in teachers table) (system doesn\'t ac
     Option::where('name', 'allow_all_teachers')
         ->update(['value' => '0']);
 
-    $this->get('/report')
-        ->assertOK()
-        ->assertSee('Σφάλμα')
-        ->assertViewIs('pages.deny_access');
+    $response = $this->get('/report')->assertOK();
+    assertPageDenied($response);
 });
 
 it('cannot access reports as teacher (in teachers table) (form doesn\'t accept teachers)', function (): void {
@@ -127,10 +129,9 @@ it('cannot access reports as teacher (in teachers table) (form doesn\'t accept t
         'active' => true,
     ]);
 
-    $this->get('/report')
-        ->assertOK()
-        ->assertDontSee('Σφάλμα')
-        ->assertSee('Δεν βρέθηκαν φόρμες');
+    $response = $this->get('/report')->assertOK();
+    assertPageNotDenied($response);
+    assertNoFormsFound($response);
 
     $form = Form::factory()
         ->for(User::factory()->admin())
@@ -150,10 +151,9 @@ it('cannot access reports as teacher (in teachers table) (form doesn\'t accept t
             'for_teachers' => false,
         ]);
 
-    $this->get('/report')
-        ->assertOK()
-        ->assertDontSee('Σφάλμα')
-        ->assertDontSee('Direct');
+    $response = $this->get('/report')->assertOK();
+    assertPageNotDenied($response);
+    assertFormsNotFound($response, 'Direct');
 
     $this->get('/report/'.$form->id)
         ->assertRedirect(route('report.index'))
@@ -163,10 +163,9 @@ it('cannot access reports as teacher (not in teachers table) (form doesn\'t acce
 
     test_cas_logged_in_as_teacher();
 
-    $this->get('/report')
-        ->assertOK()
-        ->assertDontSee('Σφάλμα')
-        ->assertSee('Δεν βρέθηκαν φόρμες');
+    $response = $this->get('/report')->assertOK();
+    assertPageNotDenied($response);
+    assertNoFormsFound($response);
 
     $form = Form::factory()
         ->for(User::factory()->admin())
@@ -186,10 +185,9 @@ it('cannot access reports as teacher (not in teachers table) (form doesn\'t acce
             'for_teachers' => false,
         ]);
 
-    $this->get('/report')
-        ->assertOK()
-        ->assertDontSee('Σφάλμα')
-        ->assertDontSee('Direct');
+    $response = $this->get('/report')->assertOK();
+    assertPageNotDenied($response);
+    assertFormsNotFound($response, 'Direct');
 
     $this->get('/report/'.$form->id)
         ->assertRedirect(route('report.index'))
@@ -206,10 +204,9 @@ it('can access reports as teacher (in teachers table) (form accepts teachers, no
         'active' => true,
     ]);
 
-    $this->get('/report')
-        ->assertOK()
-        ->assertDontSee('Σφάλμα')
-        ->assertSee('Δεν βρέθηκαν φόρμες');
+    $response = $this->get('/report')->assertOK();
+    assertPageNotDenied($response);
+    assertNoFormsFound($response);
 
     $form = Form::factory()
         ->for(User::factory()->admin())
@@ -230,10 +227,9 @@ it('can access reports as teacher (in teachers table) (form accepts teachers, no
             'for_all_teachers' => false,
         ]);
 
-    $this->get('/report')
-        ->assertOK()
-        ->assertDontSee('Σφάλμα')
-        ->assertSee('Direct');
+    $response = $this->get('/report')->assertOK();
+    assertPageNotDenied($response);
+    assertFormsFound($response, 'Direct');
 
     $this->get('/report/'.$form->id)
         ->assertOK();
@@ -249,10 +245,9 @@ it('can access reports as teacher (in teachers table) (form accepts teachers and
         'active' => true,
     ]);
 
-    $this->get('/report')
-        ->assertOK()
-        ->assertDontSee('Σφάλμα')
-        ->assertSee('Δεν βρέθηκαν φόρμες');
+    $response = $this->get('/report')->assertOK();
+    assertPageNotDenied($response);
+    assertNoFormsFound($response);
 
     $form = Form::factory()
         ->for(User::factory()->admin())
@@ -273,10 +268,9 @@ it('can access reports as teacher (in teachers table) (form accepts teachers and
             'for_all_teachers' => true,
         ]);
 
-    $this->get('/report')
-        ->assertOK()
-        ->assertDontSee('Σφάλμα')
-        ->assertSee('Direct');
+    $response = $this->get('/report')->assertOK();
+    assertPageNotDenied($response);
+    assertFormsFound($response, 'Direct');
 
     $this->get('/report/'.$form->id)
         ->assertOK();
@@ -286,10 +280,9 @@ it('cannot access reports as teacher (not in teachers table) (form accepts teach
 
     test_cas_logged_in_as_teacher();
 
-    $this->get('/report')
-        ->assertOK()
-        ->assertDontSee('Σφάλμα')
-        ->assertSee('Δεν βρέθηκαν φόρμες');
+    $response = $this->get('/report')->assertOK();
+    assertPageNotDenied($response);
+    assertNoFormsFound($response);
 
     $form = Form::factory()
         ->for(User::factory()->admin())
@@ -310,10 +303,9 @@ it('cannot access reports as teacher (not in teachers table) (form accepts teach
             'for_all_teachers' => false,
         ]);
 
-    $this->get('/report')
-        ->assertOK()
-        ->assertDontSee('Σφάλμα')
-        ->assertSee('Δεν βρέθηκαν φόρμες');
+    $response = $this->get('/report')->assertOK();
+    assertPageNotDenied($response);
+    assertNoFormsFound($response);
 
     $this->get('/report/'.$form->id)
         ->assertRedirect(route('report.index'))
@@ -322,18 +314,17 @@ it('cannot access reports as teacher (not in teachers table) (form accepts teach
     Option::where('name', 'allow_all_teachers')
         ->update(['value' => false]);
 
-    $this->get('/report')
-        ->assertViewIs('pages.deny_access');
+    $response = $this->get('/report');
+    assertPageDenied($response);
 });
 
 it('can access reports as teacher (not in teachers table) (form accepts teachers and all teachers)', function (): void {
 
     test_cas_logged_in_as_teacher();
 
-    $this->get('/report')
-        ->assertOK()
-        ->assertDontSee('Σφάλμα')
-        ->assertSee('Δεν βρέθηκαν φόρμες');
+    $response = $this->get('/report')->assertOK();
+    assertPageNotDenied($response);
+    assertNoFormsFound($response);
 
     $form = Form::factory()
         ->for(User::factory()->admin())
@@ -354,10 +345,9 @@ it('can access reports as teacher (not in teachers table) (form accepts teachers
             'for_all_teachers' => true,
         ]);
 
-    $this->get('/report')
-        ->assertOK()
-        ->assertDontSee('Σφάλμα')
-        ->assertSee('Direct');
+    $response = $this->get('/report')->assertOK();
+    assertPageNotDenied($response);
+    assertFormsFound($response, 'Direct');
 
     $this->get('/report/'.$form->id)
         ->assertOK();
@@ -367,10 +357,9 @@ it('cannot see inactive reports as teacher', function (): void {
 
     test_cas_logged_in_as_teacher();
 
-    $this->get('/report')
-        ->assertOK()
-        ->assertDontSee('Σφάλμα')
-        ->assertSee('Δεν βρέθηκαν φόρμες');
+    $response = $this->get('/report')->assertOK();
+    assertPageNotDenied($response);
+    assertNoFormsFound($response);
 
     $form = Form::factory()
         ->for(User::factory()->admin())
@@ -391,10 +380,9 @@ it('cannot see inactive reports as teacher', function (): void {
             'for_all_teachers' => true,
         ]);
 
-    $this->get('/report')
-        ->assertOK()
-        ->assertDontSee('Σφάλμα')
-        ->assertDontSee('Direct');
+    $response = $this->get('/report')->assertOK();
+    assertPageNotDenied($response);
+    assertFormsNotFound($response, 'Direct');
 });
 
 it('cannot show a report that doesn\'t exist as teacher', function (): void {
@@ -704,9 +692,8 @@ it('can edit a report as teacher (not in teachers) (form accepts teachers and al
             'for_all_teachers' => true,
         ]);
 
-    $this->get('/report/'.$form->id.'/edit')
-        ->assertOk()
-        ->assertSee($form->title);
+    $response = $this->get('/report/'.$form->id.'/edit')->assertOk();
+    assertFormShown($response, $form);
 });
 
 it('can edit a report as teacher (in teachers) (form accepts teachers)', function (): void {
@@ -737,9 +724,8 @@ it('can edit a report as teacher (in teachers) (form accepts teachers)', functio
             'for_all_teachers' => false,
         ]);
 
-    $this->get('/report/'.$form->id.'/edit')
-        ->assertOk()
-        ->assertSee($form->title);
+    $response = $this->get('/report/'.$form->id.'/edit')->assertOk();
+    assertFormShown($response, $form);
 });
 
 it('can edit a report as teacher (in teachers) (form accepts teachers and all teachers)', function (): void {
@@ -770,9 +756,8 @@ it('can edit a report as teacher (in teachers) (form accepts teachers and all te
             'for_all_teachers' => true,
         ]);
 
-    $this->get('/report/'.$form->id.'/edit')
-        ->assertOk()
-        ->assertSee($form->title);
+    $response = $this->get('/report/'.$form->id.'/edit')->assertOk();
+    assertFormShown($response, $form);
 });
 
 it('cannot edit a record of a report that doesn\'t exist as teacher', function (): void {
@@ -854,9 +839,8 @@ it('can edit a report record as teacher (not in teachers) (form accepts teachers
             'for_all_teachers' => true,
         ]);
 
-    $this->get('/report/'.$form->id.'/edit/0')
-        ->assertOk()
-        ->assertSee($form->title);
+    $response = $this->get('/report/'.$form->id.'/edit/0')->assertOk();
+    assertFormShown($response, $form);
 });
 
 it('can edit a report record as teacher (in teachers) (form accepts teachers)', function (): void {
@@ -887,9 +871,8 @@ it('can edit a report record as teacher (in teachers) (form accepts teachers)', 
             'for_all_teachers' => false,
         ]);
 
-    $this->get('/report/'.$form->id.'/edit/0')
-        ->assertOk()
-        ->assertSee($form->title);
+    $response = $this->get('/report/'.$form->id.'/edit/0')->assertOk();
+    assertFormShown($response, $form);
 });
 
 it('can edit a report record as teacher (in teachers) (form accepts teachers and all teachers)', function (): void {
@@ -920,9 +903,8 @@ it('can edit a report record as teacher (in teachers) (form accepts teachers and
             'for_all_teachers' => true,
         ]);
 
-    $this->get('/report/'.$form->id.'/edit/0')
-        ->assertOk()
-        ->assertSee($form->title);
+    $response = $this->get('/report/'.$form->id.'/edit/0')->assertOk();
+    assertFormShown($response, $form);
 });
 
 it('cannot edit a record of an inactive report as teacher (not in teachers table) (form doesn\'t accept teachers)', function (): void {
