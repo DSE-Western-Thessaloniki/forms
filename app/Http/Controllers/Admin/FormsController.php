@@ -15,10 +15,10 @@ use App\Models\SelectionList;
 use App\Services\FormAccessService;
 use App\Services\FormService;
 use App\Services\FormStatsService;
+use App\Services\NotesHtmlService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
 
@@ -37,7 +37,7 @@ final class FormsController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request, FormStatsService $formStats, FormAccessService $formAccess): InertiaResponse
+    public function index(Request $request, FormStatsService $formStats, FormAccessService $formAccess, NotesHtmlService $notesHtml): InertiaResponse
     {
         // Κράτησε τις ρυθμίσεις για το φίλτρο και τις ενεργές φόρμες
         $only_active = (bool) ($request->input('only_active') ?? $request->session()->get('only_active', false));
@@ -68,7 +68,7 @@ final class FormsController extends Controller
                 'active' => $form->active,
                 'for_teachers' => $form->for_teachers,
                 'for_all_teachers' => $form->for_all_teachers,
-                'notes_html' => $this->notesHtml($form),
+                'notes_html' => $notesHtml->forForm($form),
                 'user' => [
                     'id' => $form->user?->id,
                     'name' => $form->user?->name,
@@ -95,18 +95,6 @@ final class FormsController extends Controller
             'only_active' => $only_active,
             'can_create_form' => $formAccess->canCreate($user),
         ]);
-    }
-
-    /**
-     * Το markdown των σημειώσεων, όπως το παρουσίαζε το Blade template:
-     * χωρίς εισαγωγή HTML και με τους συνδέσμους σε νέο παράθυρο.
-     */
-    private function notesHtml(Form $form): string
-    {
-        $markdown = (string) Str::of($form->notes)
-            ->markdown(['html_input' => 'strip']);
-
-        return Str::replace('<a ', '<a target="_blank" ', $markdown);
     }
 
     /**
@@ -175,7 +163,7 @@ final class FormsController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Form $form): InertiaResponse
+    public function show(Form $form, NotesHtmlService $notesHtml): InertiaResponse
     {
         return Inertia::render('Admin/Form/Show', [
             'form' => [
@@ -183,7 +171,7 @@ final class FormsController extends Controller
                 'title' => $form->title,
                 'notes' => (string) $form->notes,
                 // Ίδιο με το {!! $notes_html !!} του Blade
-                'notes_html' => $this->notesHtml($form),
+                'notes_html' => $notesHtml->forForm($form),
                 'created_at' => $form->created_at->toDateTimeString(),
                 'form_fields' => $form->form_fields,
             ],

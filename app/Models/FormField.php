@@ -12,6 +12,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\Request;
 
+/**
+ * Το αποδεκτό extension για πεδία τύπου αρχείου. Δεν είναι στήλη της βάσης:
+ * ορίζεται στο runtime (ιδιότητα του μοντέλου) πριν από τη σειριακοποίηση της
+ * φόρμας, ώστε το VForm να γεμίσει το accept του input αρχείου.
+ *
+ * @property string|null $accepted
+ */
 #[Fillable('sort_id', 'required', 'options')]
 final class FormField extends Model
 {

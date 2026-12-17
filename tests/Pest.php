@@ -8,7 +8,12 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Sequence;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Testing\TestResponse;
+use Inertia\Testing\AssertableInertia;
 use Subfission\Cas\Facades\Cas;
+use Symfony\Component\HttpFoundation\Response;
+use Tests\DuskTestCase;
+use Tests\TestCase;
 
 /*
 |--------------------------------------------------------------------------
@@ -21,8 +26,8 @@ use Subfission\Cas\Facades\Cas;
 |
 */
 
-uses(Tests\TestCase::class, LazilyRefreshDatabase::class)->in('Feature');
-uses(Tests\DuskTestCase::class, DatabaseMigrations::class)->in('Browser');
+uses(TestCase::class, LazilyRefreshDatabase::class)->in('Feature');
+uses(DuskTestCase::class, DatabaseMigrations::class)->in('Browser');
 
 /*
 |--------------------------------------------------------------------------
@@ -35,7 +40,7 @@ uses(Tests\DuskTestCase::class, DatabaseMigrations::class)->in('Browser');
 |
 */
 
-expect()->extend('toBeOne', fn() => $this->toBe(1));
+expect()->extend('toBeOne', fn () => $this->toBe(1));
 
 /*
 |--------------------------------------------------------------------------
@@ -142,6 +147,7 @@ function test_create_one_form_for_user(User $user): Form
                             'listvalues' => json_encode($listvalues),
                         ];
                     }
+
                     return [
                         'sort_id' => $sequence->index,
                         'type' => $type,
@@ -157,4 +163,97 @@ function test_create_one_form_for_user(User $user): Form
     $form->school_categories()->attach(SchoolCategory::inRandomOrder()->first()->id);
 
     return $form;
+}
+
+/*
+|--------------------------------------------------------------------------
+| Assertion helpers (σελίδες Inertia)
+|--------------------------------------------------------------------------
+|
+| Οι σελίδες Inertia επιστρέφουν JSON: το κείμενο είναι escaped (τα Ελληνικά
+| γίνονται \uXXXX), οπότε τα assertSee/assertDontSee με ελληνικό κείμενο δεν
+| δουλεύουν. Αυτές οι συναρτήσεις ελέγχουν απευθείας τα Inertia props.
+|
+*/
+
+/**
+ * Απόδειξη ότι η σελίδα είναι η σελίδα άρνησης πρόσβασης (Inertia: DenyAccess).
+ *
+ * @param  TestResponse<Response>  $response
+ */
+function assertPageDenied(TestResponse $response): void
+{
+    $response->assertInertia(fn (AssertableInertia $page) => $page->component('DenyAccess'));
+}
+
+/**
+ * Απόδειξη ότι η σελίδα ΔΕΝ είναι η σελίδα άρνησης πρόσβασης.
+ *
+ * @param  TestResponse<Response>  $response
+ */
+function assertPageNotDenied(TestResponse $response): void
+{
+    expect($response->inertiaPage()['component'])->not->toBe('DenyAccess');
+}
+
+/**
+ * Η σελίδα αναφοράς δεν εμφανίζει καμία φόρμα (π.χ. κενή αναζήτηση).
+ *
+ * @param  TestResponse<Response>  $response
+ */
+function assertNoFormsFound(TestResponse $response): void
+{
+    expect($response->inertiaProps('forms.data'))->toBe([]);
+}
+
+/**
+ * Οι τίτλοι των φορμών που εμφανίζονται στη σελίδα αναφοράς.
+ *
+ * @param  TestResponse<Response>  $response
+ * @return array<int, string>
+ */
+function reportFormTitles(TestResponse $response): array
+{
+    return array_column($response->inertiaProps('forms.data') ?? [], 'title');
+}
+
+/**
+ * Απόδειξη ότι οι δοσμένοι τίτλοι εμφανίζονται στη σελίδα αναφοράς.
+ *
+ * @param  TestResponse<Response>  $response
+ */
+function assertFormsFound(TestResponse $response, string ...$titles): void
+{
+    $found = reportFormTitles($response);
+
+    foreach ($titles as $title) {
+        expect($found)->toContain($title);
+    }
+}
+
+/**
+ * Απόδειξη ότι οι δοσμένοι τίτλοι ΔΕΝ εμφανίζονται στη σελίδα αναφοράς.
+ *
+ * @param  TestResponse<Response>  $response
+ */
+function assertFormsNotFound(TestResponse $response, string ...$titles): void
+{
+    $found = reportFormTitles($response);
+
+    foreach ($titles as $title) {
+        expect($found)->not->toContain($title);
+    }
+}
+
+/**
+ * Απόδειξη ότι η σελίδα αναφοράς (show ή edit) δείχνει τη συγκεκριμένη φόρμα:
+ * τίτλο και σημειώσεις, όπως τα έδειχναν τα Blade templates.
+ *
+ * @param  TestResponse<Response>  $response
+ */
+function assertFormShown(TestResponse $response, Form $form): void
+{
+    $response->assertInertia(fn (AssertableInertia $page) => $page
+        ->where('form.title', $form->title)
+        ->where('form.notes', $form->notes));
 }

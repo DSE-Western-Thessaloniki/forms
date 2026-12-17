@@ -8,9 +8,11 @@ use App\Models\Option;
 use App\Models\OtherTeacher;
 use App\Models\School;
 use App\Models\Teacher;
+use App\Services\CasIdentityService;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
 
 final class EnsureCasAccountHasAccess
@@ -38,7 +40,7 @@ final class EnsureCasAccountHasAccess
             if ($allow_teachers->value !== '1') { // Δεν επιτρέπεται η είσοδος εκπαιδευτικών
                 Log::warning('Δεν επιτρέπεται η είσοδος σε εκπαιδευτικούς. Ο χρήστης με uid:'.cas()->getAttribute('uid').' και email:'.cas()->getAttribute('mail').' προσπάθησε να αποκτήσει πρόσβαση.');
 
-                return response()->view('pages.deny_access');
+                return $this->denyAccess($request);
             }
 
             $teacher = Teacher::where('am', $teacher_uid)
@@ -48,7 +50,7 @@ final class EnsureCasAccountHasAccess
             if (! $teacher && $allow_all_teachers->value !== '1') { // Αν δεν βρέθηκε ο εκπαιδευτικός και δεν επιτρέπεται η είσοδος σε εκπαιδευτικούς από όλη την Ελλάδα
                 Log::warning('Δεν επιτρέπεται η είσοδος σε εκπαιδευτικούς από όλη τη χώρα. Ο χρήστης με uid:'.cas()->getAttribute('uid').' και email:'.cas()->getAttribute('mail').' προσπάθησε να αποκτήσει πρόσβαση.');
 
-                return response()->view('pages.deny_access');
+                return $this->denyAccess($request);
             }
 
             if (! $teacher /* && $allow_all_teachers->value === '1' */) { // Για εκπαιδευτικούς από παντού
@@ -81,7 +83,7 @@ final class EnsureCasAccountHasAccess
             if (! $school) { // Αν ο λογαριασμός δεν αντιστοιχεί σε σχολική μονάδα
                 Log::warning('Το uid:'.cas()->getAttribute('uid').' και το email:'.cas()->getAttribute('mail').' δεν αντιστοιχούν σε λογαριασμό.');
 
-                return response()->view('pages.deny_access');
+                return $this->denyAccess($request);
             }
 
             $cas_model_category = 'school';
@@ -97,5 +99,17 @@ final class EnsureCasAccountHasAccess
         ]);
 
         return $next($request);
+    }
+
+    /**
+     * Η σελίδα άρνησης πρόσβασης με την κοινή navbar — ίδιο με το παλιό
+     * `pages/deny_access.blade.php` (είχε `layouts.app`, δηλαδή το `@php`
+     * block του inc/navbar.blade.php που καλεί το CAS).
+     */
+    private function denyAccess(Request $request): Response
+    {
+        return Inertia::render('DenyAccess', [
+            'cas' => CasIdentityService::get(),
+        ])->toResponse($request);
     }
 }

@@ -9,11 +9,13 @@ use App\Http\Requests\SetupRequest;
 use App\Models\Option;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\CasIdentityService;
 use Illuminate\Auth\Events\Registered;
-use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 
 final class SetupController extends Controller
 {
@@ -74,8 +76,13 @@ final class SetupController extends Controller
     /**
      * Setup page
      */
-    public function index(): View
+    public function index(): InertiaResponse
     {
-        return view('pages.setup');
+        return Inertia::render('Setup', [
+            'service_name' => config('app.service_name'),
+            // Η κοινή navbar — ίδιος κώδικας με το @php block του παλιού
+            // inc/navbar.blade.php (το setup είχε το layouts.app).
+            'cas' => CasIdentityService::get(),
+        ]);
     }
 }

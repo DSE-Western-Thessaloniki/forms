@@ -106,8 +106,16 @@
 
 ## PR 4 — Δημόσια περιοχή, auth, setup
 
-- [ ] `pages/index`, `setup`, `auth/*`, `report/index|edit|show`, `home`
-- [ ] CAS logout, `FirstRun` → `/setup`, downloads ως κανονικά links
+- [x] `pages/index`, `setup`, `auth/login`, `report/index|edit|show` (+ `pages/deny_access`)
+      → Vue/Inertia (`home` ολοκληρώθηκε στο PR3· τα `auth/register` και `auth/passwords/*`
+      δεν έχουν διαδρομές, είναι νεκρό Blade και αφαιρούνται στο PR5)
+- [x] CAS logout, `FirstRun` → `/setup`, downloads ως κανονικά links
+- [x] Η ταυτότητα CAS της κοινή navbar (`cas`) περνάει πλέον ως page prop από τους ελεγχτές
+      των δημοσίων σελίδων (`App\Services\CasIdentityService`) αντί για shared prop, ώστε το
+      admin —που δεν είχε ποτέ την κοινή navbar (`layouts.admin.app`)— να μην ανοίγει πελάτη
+      CAS, ακριβώς όπως πριν από τη μετατροπή. Αλλιώς η σουίτα πεθαίνει: η κλήση του
+      `phpCAS::client()` σε δεύτερο `CasManager` μέσα στην ίδια διαδικασία ρίχνει
+      `CAS_GracefullTerminationException`, που καλεί `exit` από τον δικό της κατασκευαστή.
 
 ## PR 5 — Καθαρισμός
 

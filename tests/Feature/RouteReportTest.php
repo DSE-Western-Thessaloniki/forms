@@ -65,7 +65,8 @@ it('denies access to users not in the schools table', function (): void {
 
     test_cas_logged_in();
 
-    $this->get('/report')->assertOk()->assertSee('Σφάλμα');
+    $response = $this->get('/report')->assertOk();
+    assertPageDenied($response);
 });
 
 it('can access reports as user logged in through cas', function (): void {
@@ -77,10 +78,9 @@ it('can access reports as user logged in through cas', function (): void {
         'username' => '999',
     ]);
 
-    $this->get('/report')
-        ->assertOK()
-        ->assertDontSee('Σφάλμα')
-        ->assertSee('Δεν βρέθηκαν φόρμες');
+    $response = $this->get('/report')->assertOK();
+    assertPageNotDenied($response);
+    assertNoFormsFound($response);
 
     $form = Form::factory()
         ->for(User::factory()->admin())
@@ -129,11 +129,9 @@ it('can access reports as user logged in through cas', function (): void {
     $form2->school_categories()->attach($school_category);
     $form2->save();
 
-    $this->get('/report')
-        ->assertOK()
-        ->assertDontSee('Σφάλμα')
-        ->assertSee('Direct')
-        ->assertSee('Indirect');
+    $response = $this->get('/report')->assertOK();
+    assertPageNotDenied($response);
+    assertFormsFound($response, 'Direct', 'Indirect');
 
     $this->get('/report/'.$form->id)
         ->assertOK();
@@ -151,10 +149,9 @@ it('cannot access inactive reports as user logged in through cas', function (): 
         'username' => '999',
     ]);
 
-    $this->get('/report')
-        ->assertOK()
-        ->assertDontSee('Σφάλμα')
-        ->assertSee('Δεν βρέθηκαν φόρμες');
+    $response = $this->get('/report')->assertOK();
+    assertPageNotDenied($response);
+    assertNoFormsFound($response);
 
     $form = Form::factory()
         ->for(User::factory()->admin())
@@ -203,11 +200,9 @@ it('cannot access inactive reports as user logged in through cas', function (): 
     $form2->school_categories()->attach($school_category);
     $form2->save();
 
-    $this->get('/report')
-        ->assertOK()
-        ->assertDontSee('Σφάλμα')
-        ->assertDontSee('Direct')
-        ->assertDontSee('Indirect');
+    $response = $this->get('/report')->assertOK();
+    assertPageNotDenied($response);
+    assertFormsNotFound($response, 'Direct', 'Indirect');
 });
 
 it('cannot show a report that doesn\'t exist as user logged in through cas', function (): void {
@@ -263,9 +258,8 @@ it('cannot show a report as user logged in through cas (no permission - user not
             'active' => true,
         ]);
 
-    $this->get('/report/'.$form->id)
-        ->assertOk()
-        ->assertSee('Σφάλμα');
+    $response = $this->get('/report/'.$form->id)->assertOk();
+    assertPageDenied($response);
 });
 
 it('cannot show a report as user logged in through cas (no permission - user has no rights)', function (): void {
@@ -328,11 +322,9 @@ it('can show a report as user logged in through cas (direct relation)', function
     $form->schools()->attach($school);
     $form->save();
 
-    $this->get('/report/'.$form->id)
-        ->assertOk()
-        ->assertDontSee('Σφάλμα')
-        ->assertSee($form->title)
-        ->assertSee($form->notes);
+    $response = $this->get('/report/'.$form->id)->assertOk();
+    assertPageNotDenied($response);
+    assertFormShown($response, $form);
 
     $form = Form::factory()
         ->for(User::factory()->admin())
@@ -355,11 +347,9 @@ it('can show a report as user logged in through cas (direct relation)', function
     $form->schools()->attach($school);
     $form->save();
 
-    $this->get('/report/'.$form->id)
-        ->assertOk()
-        ->assertDontSee('Σφάλμα')
-        ->assertSee($form->title)
-        ->assertSee($form->notes);
+    $response = $this->get('/report/'.$form->id)->assertOk();
+    assertPageNotDenied($response);
+    assertFormShown($response, $form);
 });
 
 it('cannot show an inactive report as user logged in through cas (direct relation)', function (): void {
@@ -459,11 +449,9 @@ it('can show a report as user logged in through cas (indirect relation)', functi
     $form->school_categories()->attach($school_category);
     $form->save();
 
-    $this->get('/report/'.$form->id)
-        ->assertOk()
-        ->assertDontSee('Σφάλμα')
-        ->assertSee($form->title)
-        ->assertSee($form->notes);
+    $response = $this->get('/report/'.$form->id)->assertOk();
+    assertPageNotDenied($response);
+    assertFormShown($response, $form);
 
     $form = Form::factory()
         ->for(User::factory()->admin())
@@ -486,11 +474,9 @@ it('can show a report as user logged in through cas (indirect relation)', functi
     $form->school_categories()->attach($school_category);
     $form->save();
 
-    $this->get('/report/'.$form->id)
-        ->assertOk()
-        ->assertDontSee('Σφάλμα')
-        ->assertSee($form->title)
-        ->assertSee($form->notes);
+    $response = $this->get('/report/'.$form->id)->assertOk();
+    assertPageNotDenied($response);
+    assertFormShown($response, $form);
 
 });
 
@@ -614,9 +600,8 @@ it('cannot edit a report as user logged in through cas (no permission - user not
             'active' => true,
         ]);
 
-    $this->get('/report/'.$form->id.'/edit')
-        ->assertOk()
-        ->assertSee('Σφάλμα');
+    $response = $this->get('/report/'.$form->id.'/edit')->assertOk();
+    assertPageDenied($response);
 });
 
 it('cannot edit a report as user logged in through cas (no permission - user has no rights)', function (): void {
@@ -677,11 +662,9 @@ it('can edit a report as user logged in through cas (direct relation)', function
     $form->schools()->attach($school);
     $form->save();
 
-    $this->get('/report/'.$form->id.'/edit')
-        ->assertOk()
-        ->assertDontSee('Σφάλμα')
-        ->assertSee($form->title)
-        ->assertSee($form->notes);
+    $response = $this->get('/report/'.$form->id.'/edit')->assertOk();
+    assertPageNotDenied($response);
+    assertFormShown($response, $form);
 });
 
 it('cannot edit an inactive report as user logged in through cas (direct relation)', function (): void {
@@ -753,11 +736,9 @@ it('can edit a report as user logged in through cas (indirect relation)', functi
         'active' => true,
     ]);
 
-    $this->get('/report/'.$form->id.'/edit')
-        ->assertOk()
-        ->assertDontSee('Σφάλμα')
-        ->assertSee($form->title)
-        ->assertSee($form->notes);
+    $response = $this->get('/report/'.$form->id.'/edit')->assertOk();
+    assertPageNotDenied($response);
+    assertFormShown($response, $form);
 });
 
 it('cannot edit an inactive report as user logged in through cas (indirect relation)', function (): void {
@@ -854,9 +835,8 @@ it('cannot edit a report record as user logged in through cas (no permission - u
             'active' => true,
         ]);
 
-    $this->get('/report/'.$form->id.'/edit/0')
-        ->assertOk()
-        ->assertSee('Σφάλμα');
+    $response = $this->get('/report/'.$form->id.'/edit/0')->assertOk();
+    assertPageDenied($response);
 });
 
 it('cannot edit a report record as user logged in through cas (no permission - user has no rights)', function (): void {
@@ -919,11 +899,9 @@ it('can edit a report record as user logged in through cas (direct relation)', f
     $form->schools()->attach($school);
     $form->save();
 
-    $this->get('/report/'.$form->id.'/edit/0')
-        ->assertOk()
-        ->assertDontSee('Σφάλμα')
-        ->assertSee($form->title)
-        ->assertSee($form->notes);
+    $response = $this->get('/report/'.$form->id.'/edit/0')->assertOk();
+    assertPageNotDenied($response);
+    assertFormShown($response, $form);
 });
 
 it('cannot edit a record of an inactive report as user logged in through cas (direct relation)', function (): void {
@@ -995,11 +973,9 @@ it('can edit a report record as user logged in through cas (indirect relation)',
     $form->school_categories()->attach($school_category);
     $form->save();
 
-    $this->get('/report/'.$form->id.'/edit/0')
-        ->assertOk()
-        ->assertDontSee('Σφάλμα')
-        ->assertSee($form->title)
-        ->assertSee($form->notes);
+    $response = $this->get('/report/'.$form->id.'/edit/0')->assertOk();
+    assertPageNotDenied($response);
+    assertFormShown($response, $form);
 });
 
 it('cannot edit a record of an inactive report as user logged in through cas (indirect relation)', function (): void {
@@ -1063,9 +1039,8 @@ it('cannot edit a report record as user logged in through cas (no permission - u
             'active' => true,
         ]);
 
-    $this->get('/report/'.$form->id.'/edit/0')
-        ->assertOk()
-        ->assertSee('Σφάλμα');
+    $response = $this->get('/report/'.$form->id.'/edit/0')->assertOk();
+    assertPageDenied($response);
 });
 
 it('cannot edit a report record as user logged in through cas (no permission - user has no rights) (no multiple)', function (): void {
@@ -1200,9 +1175,8 @@ it('cannot update a report as user logged in through cas (no permission - user n
         $post_data['f'.$field->id] = 'Test data';
     }
 
-    $this->put('/report/'.$form->id, $post_data)
-        ->assertOk()
-        ->assertSee('Σφάλμα');
+    $response = $this->put('/report/'.$form->id, $post_data)->assertOk();
+    assertPageDenied($response);
 });
 
 it('cannot update a report as user logged in through cas (no permission - user has no rights) (no multiple)', function (): void {
@@ -1496,9 +1470,8 @@ it('cannot update a report as user logged in through cas (no permission - user n
         $post_data['f'.$field->id] = 'Test data';
     }
 
-    $this->put('/report/'.$form->id.'/edit/0/update/new', $post_data)
-        ->assertOk()
-        ->assertSee('Σφάλμα');
+    $response = $this->put('/report/'.$form->id.'/edit/0/update/new', $post_data)->assertOk();
+    assertPageDenied($response);
 });
 
 it('cannot update a report as user logged in through cas (no permission - user has no rights)', function (): void {

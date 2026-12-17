@@ -10,10 +10,14 @@ use App\Http\Traits\UsesFileFiltering;
 use App\Models\Form;
 use App\Models\FormField;
 use App\Models\Teacher;
-use Illuminate\Contracts\View\View;
+use App\Services\CasIdentityService;
+use App\Services\NotesHtmlService;
+use App\Services\ReportViewService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 
 final class ReportsController extends Controller
 {
@@ -27,7 +31,7 @@ final class ReportsController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(): View
+    public function index(NotesHtmlService $notesHtml): InertiaResponse
     {
         $login_category = cas()->getAttribute('businesscategory');
         if ($login_category === 'ΕΚΠΑΙΔΕΥΤΙΚΟΣ' || $login_category === 'ΠΡΟΣΩΠΙΚΟ') { // Εκπαιδευτικός
@@ -37,21 +41,25 @@ final class ReportsController extends Controller
                     ->where('for_teachers', 1)
                     ->with('user')
                     ->orderBy('created_at', 'desc')->paginate(15);
+            } else {
+                $forms = Form::where('active', true)
+                    ->where('for_all_teachers', 1)
+                    ->with('user')
+                    ->orderBy('created_at', 'desc')->paginate(15);
+            }
+        } else {
+            // Τότε μάλλον σχολείο
+            $school = session()->get('school');
+            if (! $school) {
+                Log::warning('Το uid:'.cas()->getAttribute('uid').' και το email:'.cas()->getAttribute('mail').' δεν αντιστοιχούν σε λογαριασμό.');
 
-                return view('report.index')->with('forms', $forms);
+                return Inertia::render('DenyAccess', [
+                    // Η κοινή navbar — ίδιος κώδικας με το @php block του
+                    // παλιού inc/navbar.blade.php (το deny_access είχε layouts.app).
+                    'cas' => CasIdentityService::get(),
+                ]);
             }
 
-            $forms = Form::where('active', true)
-                ->where('for_all_teachers', 1)
-                ->with('user')
-                ->orderBy('created_at', 'desc')->paginate(15);
-
-            return view('report.index')->with('forms', $forms);
-        }
-
-        // Τότε μάλλον σχολείο
-        $school = session()->get('school');
-        if ($school) {
             $categories = $school->categories->pluck('id');
             $forms = Form::where('active', true)
                 ->where(function ($query) use ($school, $categories): void {
@@ -68,54 +76,56 @@ final class ReportsController extends Controller
                 })
                 ->with('user')
                 ->orderBy('created_at', 'desc')->paginate(15);
-
-            return view('report.index')->with('forms', $forms);
         }
 
-        Log::warning('Το uid:'.cas()->getAttribute('uid').' και το email:'.cas()->getAttribute('mail').' δεν αντιστοιχούν σε λογαριασμό.');
+        // Ίδιο με το resources/views/report/index.blade.php (διαγράφηκε)
+        $items = [];
+        foreach ($forms->getCollection() as $form) {
+            $items[] = [
+                'id' => $form->id,
+                'title' => $form->title,
+                'notes' => (string) $form->notes,
+                // Ίδιο με το {!! $notes !!} που μετατρεπόταν σε markdown
+                'notes_html' => $notesHtml->forForm($form),
+                'created_at' => $form->created_at?->format('Y-m-d H:i:s'),
+            ];
+        }
 
-        return view('pages.deny_access');
+        return Inertia::render('Report/Index', [
+            'forms' => [
+                'data' => $items,
+                'from' => $forms->firstItem(),
+                'current_page' => $forms->currentPage(),
+                'last_page' => $forms->lastPage(),
+                'total' => $forms->total(),
+                'per_page' => $forms->perPage(),
+                'has_pages' => $forms->hasPages(),
+                'links' => $forms->linkCollection()->toArray(),
+            ],
+            // Η κοινή navbar — ίδιος κώδικας με το @php block του παλιού
+            // inc/navbar.blade.php (το report/index.blade είχε layouts.app).
+            'cas' => CasIdentityService::get(),
+        ]);
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(string $id): View|RedirectResponse
+    public function show(string $id, ReportViewService $views): InertiaResponse|RedirectResponse
     {
         $form = Form::where('active', true)->find($id);
         if ($form) {
             $access = $this->school_or_teacher_has_access($form);
             if (is_bool($access)) {
                 if ($access) {
-                    $school = session()->get('school');
-                    $teacher = session()->get('teacher');
-                    $other_teacher = session()->get('other_teacher');
-                    if ($school !== null) { // Σχολείο
-                        $record_data = $form->data()->where('school_id', $school->id)->where('record', 0)->get();
-                    } elseif ($teacher !== null) { // Εκπαιδευτικός
-                        $record_data = $form->data()->where('teacher_id', $teacher->id)->where('record', 0)->get();
-                    } else {
-                        $record_data = $form->data()->where('other_teacher_id', $other_teacher->id)->where('record', 0)->get();
-                    }
-
-                    $data_dict = [];
-                    foreach ($record_data as $item) {
-                        $data_dict[$item->form_field_id] = $item->data;
-                    }
-
-                    return view('report.show')
-                        ->with('form', $form)
-                        ->with('data_dict', $data_dict)
-                        ->with('school', $school)
-                        ->with('teacher', $teacher)
-                        ->with('other_teacher', $other_teacher);
+                    return Inertia::render('Report/Show', $views->showProps($form, null));
                 }
 
                 return to_route('report.index')->with('error', 'Δεν έχετε δικαίωμα πρόσβασης στη φόρμα');
             }
 
             // Εφόσον ήρθαμε ως εδώ ο λογαριασμός δεν ανήκει σε σχολείο.
-            // Επέστρεψε το view που μας επέστρεψε η συνάρτηση.
+            // Επέστρεψε το response που μας επέστρεψε η συνάρτηση.
             return $access;
         }
 
@@ -125,7 +135,7 @@ final class ReportsController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(string $id): View|RedirectResponse
+    public function edit(string $id, ReportViewService $views): InertiaResponse|RedirectResponse
     {
         $form = Form::with('form_fields')
             ->where('active', true)
@@ -134,35 +144,14 @@ final class ReportsController extends Controller
             $access = $this->school_or_teacher_has_access($form);
             if (is_bool($access)) {
                 if ($access) {
-                    $school = session()->get('school');
-                    $teacher = session()->get('teacher');
-                    $other_teacher = session()->get('other_teacher');
-                    if ($school !== null) { // Σχολείο
-                        $record_data = $form->data()->where('school_id', $school->id)->where('record', 0)->get();
-                    } elseif ($teacher !== null) { // Εκπαιδευτικός της Διεύθυνσης
-                        $record_data = $form->data()->where('teacher_id', $teacher->id)->where('record', 0)->get();
-                    } else {
-                        $record_data = $form->data()->where('other_teacher_id', $other_teacher->id)->where('record', 0)->get();
-                    }
-
-                    $data_dict = [];
-                    foreach ($record_data as $item) {
-                        $data_dict[$item->form_field_id] = $item->data;
-                    }
-
-                    return view('report.edit')
-                        ->with('form', $form)
-                        ->with('data_dict', $data_dict)
-                        ->with('school', $school)
-                        ->with('teacher', $teacher)
-                        ->with('other_teacher', $other_teacher);
+                    return Inertia::render('Report/Edit', $views->editProps($form, null));
                 }
 
                 return to_route('report.index')->with('error', 'Δεν έχετε δικαίωμα πρόσβασης στη φόρμα');
             }
 
             // Εφόσον ήρθαμε ως εδώ ο λογαριασμός δεν ανήκει σε σχολείο.
-            // Επέστρεψε το view που μας επέστρεψε η συνάρτηση.
+            // Επέστρεψε το response που μας επέστρεψε η συνάρτηση.
             return $access;
         }
 
@@ -177,7 +166,7 @@ final class ReportsController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateReportRequest $request, string $id): RedirectResponse|View
+    public function update(UpdateReportRequest $request, string $id): RedirectResponse
     {
         $form = Form::with('form_fields')->where('active', true)->find($id);
         if ($form) {
