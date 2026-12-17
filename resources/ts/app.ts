@@ -1,14 +1,11 @@
 /**
  * Σημείο εισόδου του JavaScript/της Vue εφαρμογής.
  *
- * Υποστηρίζει ταυτόχρονα δύο τρόπους λειτουργίας:
- *
- *  1. Σελίδες Inertia (το root template περιέχει <script data-page="...">)
- *     → δημιουργείται εφαρμογή με το createInertiaApp και οι σελίδες
- *       φορτώνονται από το resources/ts/pages.
- *  2. Παλιές σελίδες Blade (κανονικό <div id="app">)
- *     → παραμένει η προηγούμενη συμπεριφορά, ώστε η μετατροπή να γίνεται
- *       σταδιακά, σελίδα-σελίδα.
+ * Κάθε σελίδα της εφαρμογής είναι πλέον σελίδα Inertia: το root template
+ * (`resources/views/app.blade.php`) παρουσιάζει τα props ως
+ * `<script data-page="...">` και οι σελίδες φορτώνονται από το
+ * `resources/ts/pages` — ο παλιός fallback mount για τις σελίδες Blade
+ * αφαιρέθηκε μαζί με τα υπόλοιπα Blade templates.
  */
 
 import {
@@ -36,8 +33,7 @@ import { vTooltip } from "./directives/tooltip";
 const pinia = createPinia();
 
 /**
- * Εγγραφή των κοινών συστατικών που χρησιμοποιούνται και στις Blade σελίδες
- * και στις σελίδες Inertia.
+ * Εγγραφή των κοινών συστατικών που χρησιμοποιούνται στις σελίδες Inertia.
  */
 function registerGlobalComponents(app: VueApp): void {
     app.component(
@@ -128,49 +124,30 @@ function disableNumberWheelScroll(root: ParentNode = document): void {
     }
 }
 
-/**
- * Οι σελίδες Inertia παρουσιάζονται από το root template ως
- * <script data-page="..." type="application/json">.
- */
-const isInertiaPage = document.querySelector("script[data-page]") !== null;
-
 const pages = import.meta.glob("./pages/**/*.vue");
 
-if (isInertiaPage) {
-    // Μετά από κάθε πλοήγηση τα στοιχεία δημιουργούνται ξανά από τη Vue, οπότε
-    // ο έλεγχος της ροδέλας στα number inputs πρέπει να επανεκτελείται.
-    const reapplyWheelLock = (): void => {
-        void nextTick(() => disableNumberWheelScroll());
-    };
+// Μετά από κάθε πλοήγηση τα στοιχεία δημιουργούνται ξανά από τη Vue, οπότε
+// ο έλεγχος της ροδέλας στα number inputs πρέπει να επανεκτελείται.
+const reapplyWheelLock = (): void => {
+    void nextTick(() => disableNumberWheelScroll());
+};
 
-    document.addEventListener("inertia:success", reapplyWheelLock);
-    document.addEventListener("inertia:navigate", reapplyWheelLock);
+document.addEventListener("inertia:success", reapplyWheelLock);
+document.addEventListener("inertia:navigate", reapplyWheelLock);
 
-    void createInertiaApp({
-        resolve: (name) => resolvePageComponent(`./pages/${name}.vue`, pages),
-        setup({ el, App, props, plugin }) {
-            const app = createApp({ render: () => h(App, props) });
+void createInertiaApp({
+    resolve: (name) => resolvePageComponent(`./pages/${name}.vue`, pages),
+    setup({ el, App, props, plugin }) {
+        const app = createApp({ render: () => h(App, props) });
 
-            app.use(plugin);
-            app.use(ZiggyVue);
-            app.use(pinia);
-            app.directive("tooltip", vTooltip);
-            registerGlobalComponents(app);
+        app.use(plugin);
+        app.use(ZiggyVue);
+        app.use(pinia);
+        app.directive("tooltip", vTooltip);
+        registerGlobalComponents(app);
 
-            app.mount(el);
+        app.mount(el);
 
-            disableNumberWheelScroll(el);
-        },
-    });
-} else {
-    const app = createApp({});
-
-    app.use(ZiggyVue);
-    app.use(pinia);
-    app.directive("tooltip", vTooltip);
-    registerGlobalComponents(app);
-
-    app.mount("#app");
-
-    disableNumberWheelScroll();
-}
+        disableNumberWheelScroll(el);
+    },
+});

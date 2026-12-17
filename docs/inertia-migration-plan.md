@@ -16,18 +16,21 @@
 
 ## Τρέχουσα κατάσταση
 
-- Laravel **13.25** + PHP 8.4, Blade + Bootstrap 5, Vite 7, Vue 3.4, Pinia, Ziggy, `laravel/boost` 2.5.3
+- Laravel **13.25** + PHP 8.4, Bootstrap 5, Vite 7, Vue 3.4, Pinia, Ziggy, `laravel/boost` 2.5.3
 - Inertia εγκατεστημένο: `inertiajs/inertia-laravel` **v3.8** (υποστηρίζει `^11.35|^12|^13`,
   η σύγκρουση με `laravel/boost` είναι `<2.5.0` → εντάξει) + `@inertiajs/vue3` **v3.11** για Vue 3
-- Οι Vue components είναι globally registered· το `resources/ts/app.ts` κάνει mount στο `#app`
-  σε δύο λειτουργίες: Inertia (για τις σελίδες στα `resources/ts/pages`) και legacy fallback
-  (για τις Blade σελίδες που δεν έχουν μετατραπεί ακόμη)
-- Μετατραμμένο μέχρι τώρα: **όλο το admin** (0 Blade αρχεία στα `resources/views/admin`,
-  από ~35) + dashboard· απομένουν ~22 Blade files (δημόσια περιοχή/auth/setup — PR4/PR5)
+- **Όλες οι σελίδες είναι σελίδες Inertia** (admin + δημόσια + auth/setup): από ~60 Blade
+  templates απομένει **μόνο** το root `resources/views/app.blade.php` (`@vite` + `@routes` +
+  `@inertia`)· το `resources/ts/app.ts` κάνει mount στο `#app` με `createInertiaApp`
+  (ο legacy fallback αφαιρέθηκε στο PR5)
+- Οι Vue components είναι globally registered· τα props που χρειάζονται όλες οι σελίδες
+  περνάει το `HandleInertiaRequests`, ενώ η ταυτότητα CAS της κοινής navbar δίνεται ως
+  page prop από τους ελεγχτές των δημοσίων σελίδων (`CasIdentityService`)
 - #135 κλειστό: `PATCH /admin/form/{form}/active` + Inertia partial reload, χωρίς redirect
 - Ziggy: `@routes` (όλες οι διαδρομές) στο root template `resources/views/app.blade.php`
-- Δοκιμές: Pest (53 `assertSee`), Dusk browser tests, Cypress (βασίζεται στο `test-data-id`)
-- Όλα τα 6 e2e specs περνούν (9 tests) μετά τις διορθώσεις που περιγράφονται παρακάτω
+- Δοκιμές: Pest (Unit + Feature), Dusk browser tests (`tests/Browser`, δεν ανήκει στα
+  default testsuites του `phpunit.xml`), Cypress (βασίζεται στο `test-data-id`)·
+  όλα τα 6 e2e specs περνούν (9 tests) μετά τις διορθώσεις που περιγράφονται παρακάτω
 
 ## PR 1 — Inertia scaffolding (χωρίς ορατή αλλαγή) ✅
 
@@ -82,7 +85,7 @@
 - [x] `useSharedProps()` διορθώθηκε — το `usePage()` επιστρέφει reactive accessor και όχι
       ref, άρα `computed(() => page.props)`
 
-## PR 3 — Υπόλοιπο admin
+## PR 3 — Υπόλοιπο admin ✅
 
 - [x] Index pages: users, teachers, other_teacher, schools, school categories, lists,
       accepted filetypes, options
@@ -104,7 +107,7 @@
 - [x] dashboard (`/admin` + `/home` → `Home.vue`)
 - [x] Διορθώσεις σφαλμάτων που έκαναν τα e2e εκτελέσιμα (βλ. παρακάτω)
 
-## PR 4 — Δημόσια περιοχή, auth, setup
+## PR 4 — Δημόσια περιοχή, auth, setup ✅
 
 - [x] `pages/index`, `setup`, `auth/login`, `report/index|edit|show` (+ `pages/deny_access`)
       → Vue/Inertia (`home` ολοκληρώθηκε στο PR3· τα `auth/register` και `auth/passwords/*`
@@ -117,12 +120,21 @@
       `phpCAS::client()` σε δεύτερο `CasManager` μέσα στην ίδια διαδικασία ρίχνει
       `CAS_GracefullTerminationException`, που καλεί `exit` από τον δικό της κατασκευαστή.
 
-## PR 5 — Καθαρισμός
+## PR 5 — Καθαρισμός ✅
 
-- [ ] Αφαίρεση legacy mount fallback
-- [ ] Αφαίρεση περιττών Blade layouts/partials και πιθανώς της `@icon` directive
-- [ ] Αφαίρεση workaround `#form-{id}`
-- [ ] Ενημέρωση `readme.md`
+- [x] Αφαίρεση legacy mount fallback — το `resources/ts/app.ts` πλέον δημιουργεί πάντα
+      εφαρμογή Inertia (`createInertiaApp`), χωρίς κλάδο για παλιές σελίδες Blade
+- [x] Αφαίρεση περιττών Blade (14 αρχεία: `auth/register`, `auth/passwords/*`,
+      `pages/login`, `inc/{navbar,footer,messages,field,formfields,formfieldstabletemplate}`,
+      `inc/admin/navbar`, `layouts/{app,admin/app}`) → παραμένει **μόνο** το root
+      `resources/views/app.blade.php`· η εντολή `@icon` (χρησιμοποιούνταν αποκλειστικά από
+      το διαγραμμένο `inc/messages`) αφαιρέθηκε από τον `AppServiceProvider`
+- [x] Αφαίρεση workaround `#form-{id}`: το `redirect(route('admin.form.index').'#form-'.$id)`
+      του toggle (για να γυρίζει η σελίδα στη σωστή θέση μετά το reload) αντικαταστάθηκε ήδη
+      στο PR2 από `back()` + Inertia `preserveScroll`· τα `#form-{id}` στα κουμπιά «Πίσω»
+      (show/edit/data/missing) παραμένουν όπως στο αρχικό Blade (fix #151) και δεν
+      αφαιρούνται
+- [x] Ενημέρωση `readme.md` (δομή: Inertia pages/components, ανάπτυξη, δοκιμές)
 
 ## Ρίσκοι / προσοχή
 
@@ -181,3 +193,9 @@
 - `Tests\Feature\RouteAdminTeacherTest > it can access the teacher panel as admin (use filter)`
   αποτυγχάνει περιστασιακά (ομώνυμα από το factory) — μεμονωμένα και σε πλήρη εκτέλεση
   είναι πράσινο.
+- Το `SetupController` δηλώνει `$this->middleware('guest')`: αν κάποιος συνδεδεμένος χρήστης
+  πάει στο `/setup` ενώ το `first_run = 1`, παθαίνει redirect loop
+  (`/setup` → `/home` → `/setup` → … → `ERR_TOO_MANY_REDIRECTS`). Ιδίος κώδικας στο
+  master — πρακτικά απίθανο, γιατί το `first_run = 1` υπάρχει μόνο σε καθαρή εγκατάσταση
+  χωρίς συνδεδεμένο χρήστη (επιβεβαιώθηκε στον browser· το `01-setup.cy.ts` καλύπτει το
+  `/setup` κανονικά ως επισκέπτης).
