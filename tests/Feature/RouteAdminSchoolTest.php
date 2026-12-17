@@ -9,7 +9,9 @@ use App\Models\User;
 use Database\Seeders\OptionSeeder;
 use Illuminate\Database\Eloquent\Factories\Sequence;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia;
 
 beforeEach(function (): void {
     $this->seed(OptionSeeder::class);
@@ -47,15 +49,27 @@ it('can access the schools panel as admin with filter', function (): void {
         $testSchool->categories()->attach($category);
     }
 
+    // Η σελίδα είναι πλέον Inertia: τα στοιχεία βρίσκονται στα props και όχι
+    // στο HTML (το JSON της σελίδας κωδικοποιεί τα ελληνικά ως \uXXXX).
     $response = $this->actingAs($admin)->get('/admin/school')->assertOk();
-    $response->assertSee($testSchools[0]->name);
-    $response->assertSee($testSchools[1]->name);
+    $response->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
+        ->component('Admin/School/Index')
+        ->has('schools.data', 2)
+        ->where('schools.data', function (Collection $schools) use ($testSchools): bool {
+            $names = $schools->pluck('name');
+
+            return $names->contains($testSchools[0]->name)
+                && $names->contains($testSchools[1]->name);
+        }));
 
     $response = $this->actingAs($admin)->call('GET', '/admin/school', [
         'filter' => $testSchools[0]->name,
     ])->assertOk();
-    $response->assertSee($testSchools[0]->name);
-    $response->assertDontSee($testSchools[1]->name);
+    $response->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
+        ->component('Admin/School/Index')
+        ->where('filter', $testSchools[0]->name)
+        ->has('schools.data', 1)
+        ->where('schools.data.0.name', $testSchools[0]->name));
 });
 
 it('cannot access the school creation as user', function (): void {
@@ -527,4 +541,19 @@ Test School3,testUser3,9999992,test3@example.com,123-456-7892,none');
 
     expect(SchoolCategory::where('name', 'testCategory')->first()->schools()->count())->toBe(2);
     expect(SchoolCategory::where('name', 'testCategory2')->first()->schools()->count())->toBe(1);
+});
+
+it('can see a school\'s deletion confirmation as admin', function (): void {
+    $admin = User::factory()->admin()->create();
+    $testSchool = School::factory()->category()->for($admin)->create();
+
+    $response = $this->actingAs($admin)->get('/admin/school/'.$testSchool->id.'/confirmDelete')->assertOk();
+
+    $response->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
+        ->component('Admin/ConfirmDelete')
+        ->where('card_title', 'Σχολεία')
+        ->where('confirm_title', 'Επιβεβαίωση διαγραφής σχολείου')
+        ->where('message_html', 'Είστε σίγουροι ότι θέλετε να διαγράψετε την σχολική μονάδα "'.$testSchool->name.'"; Θα διαγραφούν μαζί και όλα τα δεδομένα της σχολικής μονάδας.')
+        ->where('cancel_url', route('admin.school.index'))
+        ->where('delete_url', route('admin.school.destroy', $testSchool->id)));
 });

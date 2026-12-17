@@ -12,10 +12,9 @@ use App\Models\FormField;
 use App\Models\School;
 use App\Models\SchoolCategory;
 use App\Models\SelectionList;
-use App\Models\User;
+use App\Services\FormAccessService;
 use App\Services\FormService;
 use App\Services\FormStatsService;
-use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -38,7 +37,7 @@ final class FormsController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request, FormStatsService $formStats): InertiaResponse
+    public function index(Request $request, FormStatsService $formStats, FormAccessService $formAccess): InertiaResponse
     {
         // Κράτησε τις ρυθμίσεις για το φίλτρο και τις ενεργές φόρμες
         $only_active = (bool) ($request->input('only_active') ?? $request->session()->get('only_active', false));
@@ -77,7 +76,7 @@ final class FormsController extends Controller
                 'created_at' => $form->created_at?->format('Y-m-d H:i:s'),
                 'updated_at' => $form->updated_at?->format('Y-m-d H:i:s'),
                 'stats' => $formStats->forForm($form),
-                'can_manage' => $this->canManageForm($user, $form),
+                'can_manage' => $formAccess->canManage($user, $form),
             ];
         }
 
@@ -94,7 +93,7 @@ final class FormsController extends Controller
             ],
             'filter' => $filter,
             'only_active' => $only_active,
-            'can_create_form' => $this->canCreateForm($user),
+            'can_create_form' => $formAccess->canCreate($user),
         ]);
     }
 
@@ -111,47 +110,16 @@ final class FormsController extends Controller
     }
 
     /**
-     * Μπορεί ο χρήστης να δημιουργήσει φόρμα (όχι χρήστης τύπου User).
-     */
-    private function canCreateForm(?User $user): bool
-    {
-        if ($user === null) {
-            return false;
-        }
-
-        return $user->roles->whereNotIn('name', ['User'])->count() > 0;
-    }
-
-    /**
-     * Μπορεί ο χρήστης να επεξεργαστεί ή να διαγράψει τη φόρμα: όχι χρήστης
-     * τύπου User και, αν είναι Author, μόνο οι δικές του φόρμες.
-     */
-    private function canManageForm(?User $user, Form $form): bool
-    {
-        if ($user === null || ! $this->canCreateForm($user)) {
-            return false;
-        }
-
-        $isAuthor = $user->roles->where('name', 'Author')->count() > 0;
-
-        return ! $isAuthor || $user->id === $form->user?->id;
-    }
-
-    /**
      * Show the form for creating a new resource.
      */
-    public function create(): View
+    public function create(): InertiaResponse
     {
-        $schools = School::where('active', 1)->get(['id', 'name']);
-        $categories = SchoolCategory::all('id', 'name');
-        $selection_lists = SelectionList::where('active', true)->get(['id', 'name']);
-        $accepted_filetypes = AcceptedFiletype::all();
-
-        return view('admin.form.create')
-            ->with('schools', $schools)
-            ->with('categories', $categories)
-            ->with('selection_lists', $selection_lists)
-            ->with('accepted_filetypes', $accepted_filetypes);
+        return Inertia::render('Admin/Form/Create', [
+            'schools' => School::where('active', 1)->get(['id', 'name']),
+            'categories' => SchoolCategory::all('id', 'name'),
+            'selection_lists' => SelectionList::where('active', true)->get(['id', 'name']),
+            'accepted_filetypes' => AcceptedFiletype::all(),
+        ]);
     }
 
     /**
@@ -175,9 +143,12 @@ final class FormsController extends Controller
         FormField::fromRequest($request, $form);
 
         // Έλεγχος αν οι κατηγορίες υπάρχουν και δημιουργία πίνακα
+        // `?? ''` όπως και στα schools: το ConvertEmptyStringsToNull μετατρέπει
+        // το κενό πεδίο σε null και το explode() έριχνε 500 χωρίς επιλεγμένη
+        // κατηγορία.
         $categories = SchoolCategory::whereIn(
             'id',
-            explode(',', $request->input('categories', ''))
+            explode(',', $request->input('categories', '') ?? '')
         )->get();
 
         foreach ($categories as $category) {
@@ -204,20 +175,26 @@ final class FormsController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Form $form): View
+    public function show(Form $form): InertiaResponse
     {
-        return view('admin.form.show')->with('form', $form);
+        return Inertia::render('Admin/Form/Show', [
+            'form' => [
+                'id' => $form->id,
+                'title' => $form->title,
+                'notes' => (string) $form->notes,
+                // Ίδιο με το {!! $notes_html !!} του Blade
+                'notes_html' => $this->notesHtml($form),
+                'created_at' => $form->created_at->toDateTimeString(),
+                'form_fields' => $form->form_fields,
+            ],
+        ]);
     }
 
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(Form $form): View
+    public function edit(Form $form): InertiaResponse
     {
-        $schools = School::get(['id', 'name', 'active']);
-        $categories = SchoolCategory::all('id', 'name');
-        $accepted_filetypes = AcceptedFiletype::all();
-
         $school_selected_values = [];
         foreach ($form->schools as $school) {
             $school_selected_values[] = $school->id;
@@ -228,16 +205,24 @@ final class FormsController extends Controller
             $category_selected_values[] = $category->id;
         }
 
-        $selection_lists = SelectionList::where('active', true)->get(['id', 'name']);
-
-        return view('admin.form.edit')
-            ->with('schools', $schools)
-            ->with('categories', $categories)
-            ->with('school_selected_values', implode(',', $school_selected_values))
-            ->with('category_selected_values', implode(',', $category_selected_values))
-            ->with('form', $form)
-            ->with('selection_lists', $selection_lists)
-            ->with('accepted_filetypes', $accepted_filetypes);
+        return Inertia::render('Admin/Form/Edit', [
+            'form' => [
+                'id' => $form->id,
+                'title' => $form->title,
+                'notes' => (string) $form->notes,
+                'multiple' => (bool) $form->multiple,
+                'active' => (bool) $form->active,
+                'for_teachers' => $form->for_teachers,
+                'for_all_teachers' => (bool) $form->for_all_teachers,
+                'form_fields' => $form->form_fields,
+            ],
+            'schools' => School::get(['id', 'name', 'active']),
+            'categories' => SchoolCategory::all('id', 'name'),
+            'school_selected_values' => implode(',', $school_selected_values),
+            'category_selected_values' => implode(',', $category_selected_values),
+            'selection_lists' => SelectionList::where('active', true)->get(['id', 'name']),
+            'accepted_filetypes' => AcceptedFiletype::all(),
+        ]);
     }
 
     /**
@@ -271,9 +256,10 @@ final class FormsController extends Controller
         FormField::updateFromRequest($request, $form);
 
         // Έλεγχος αν οι κατηγορίες υπάρχουν και δημιουργία πίνακα
+        // `?? ''` όπως και στα schools (βλ. store()): το κενό πεδίο γίνεται null.
         $categories = SchoolCategory::whereIn(
             'id',
-            explode(',', $request->input('categories', ''))
+            explode(',', $request->input('categories', '') ?? '')
         )->get();
 
         $form->school_categories()->sync($categories);

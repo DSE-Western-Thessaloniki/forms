@@ -13,7 +13,9 @@ describe("Form creation", () => {
         cy.get("[test-data-id='btn-create-form']").click();
         cy.get("[test-data-id='form-title'] > span").click();
         cy.focused().type("{selectAll}Test form{enter}");
-        cy.get("#notes").type("This is a test form");
+        // Οι σημειώσεις γράφονται στον contenteditable κειμενογράφο του
+        // MarkdownEditor (το κρυφό <textarea name="notes"> ενημερώνεται από εκεί)
+        cy.get(".main-editor").type("This is a test form");
         cy.get("[test-data-id='field-item'] .editable-text-label").click();
         cy.focused().type("{selectAll}Last name{enter}");
         cy.get("[test-data-id='addField'").click();
@@ -26,7 +28,10 @@ describe("Form creation", () => {
             .last()
             .click();
         cy.focused().type("{selectAll}Age{enter}");
-        cy.get("[test-data-id='field-item'] select")
+        // Προσδιορίζουμε ρητά το select τύπου πεδίου: το τελευταίο select
+        // μέσα σε ένα field-item ανήκει στις προχωρημένες επιλογές
+        // (show_when) και δεν έχει τιμές τύπου πεδίου.
+        cy.get("[test-data-id='field-item'] select[name$='[type]']")
             .last()
             .select(FieldType.Number.toString());
         cy.get("[test-data-id='category-pillbox'] select").select("ΓΕΛ");

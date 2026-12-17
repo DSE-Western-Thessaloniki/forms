@@ -9,8 +9,9 @@ use App\Models\Form;
 use App\Services\FileService;
 use App\Services\FormMissingDataService;
 use Illuminate\Container\Attributes\RouteParameter;
-use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 final class FormDataMissingController extends Controller
@@ -20,7 +21,7 @@ final class FormDataMissingController extends Controller
     /**
      * Handle the incoming request.
      */
-    public function __invoke(Form $form, Request $request, #[RouteParameter('format')] ?string $format): BinaryFileResponse|View
+    public function __invoke(Form $form, Request $request, #[RouteParameter('format')] ?string $format): BinaryFileResponse|InertiaResponse
     {
         return match ($format) {
             'csv' => $this->handleCSV($form),
@@ -51,12 +52,18 @@ final class FormDataMissingController extends Controller
         return response()->download($fname);
     }
 
-    private function handleDefault(Form $form): View
+    private function handleDefault(Form $form): InertiaResponse
     {
         $data = $this->formMissingDataService->getMissingTable($form);
 
-        return view('admin.form.missing')
-            ->with('form', $form)
-            ->with('missing_data', $data);
+        return Inertia::render('Admin/Form/Missing', [
+            'form' => [
+                'id' => $form->id,
+                'title' => $form->title,
+                'for_teachers' => (bool) $form->for_teachers,
+            ],
+            // Ίδιο με το $missing_data του Blade: πρώτη γραμμή = επικεφαλίδες
+            'missing_data' => $data,
+        ]);
     }
 }

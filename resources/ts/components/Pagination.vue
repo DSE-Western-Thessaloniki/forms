@@ -98,6 +98,7 @@ const pages = () => props.links.slice(1, -1);
                     :href="next()?.url ?? ''"
                     rel="next"
                     :aria-label="next()?.label"
+                    @click="go($event, next()?.url)"
                     >&rsaquo;</a
                 >
             </li>

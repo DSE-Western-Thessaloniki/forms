@@ -10,9 +10,10 @@ use App\Http\Requests\UpdateUserRequest;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
-use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Hash;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 
 final class UserController extends Controller
 {
@@ -27,19 +28,19 @@ final class UserController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(): View
+    public function index(): InertiaResponse
     {
-        $users = User::with('roles')->paginate(15);
-
-        return view('admin.user.index')->with('users', $users);
+        return Inertia::render('Admin/User/Index', [
+            'users' => User::with('roles')->paginate(15),
+        ]);
     }
 
     /**
      * Show the form for creating a new resource.
      */
-    public function create(): View
+    public function create(): InertiaResponse
     {
-        return view('admin.user.create');
+        return Inertia::render('Admin/User/Create');
     }
 
     /**
@@ -68,17 +69,33 @@ final class UserController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(User $user): View
+    public function show(User $user): InertiaResponse
     {
-        return view('admin.user.show', ['user' => $user]);
+        $user->load('roles');
+
+        return Inertia::render('Admin/User/Show', [
+            // Ίδιο με το resources/views/admin/user/show.blade.php
+            'user' => [
+                'id' => $user->id,
+                'username' => $user->username,
+                'name' => $user->name,
+                'email' => $user->email,
+                'active' => (bool) $user->active,
+                // Ίδιο με το $user->roles του Blade: μόνο τα ονόματα
+                'roles' => $user->roles->pluck('name')->values()->all(),
+            ],
+        ]);
     }
 
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(User $user): View
+    public function edit(User $user): InertiaResponse
     {
-        return view('admin.user.edit', ['user' => $user]);
+        return Inertia::render('Admin/User/Edit', [
+            'user' => $user,
+            'roles' => $user->roles->pluck('name')->values()->all(),
+        ]);
     }
 
     /**

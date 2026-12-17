@@ -8,8 +8,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreAcceptedFiletypeRequest;
 use App\Http\Requests\UpdateAcceptedFiletypeRequest;
 use App\Models\AcceptedFiletype;
-use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 
 final class AcceptedFiletypeController extends Controller
 {
@@ -24,20 +25,19 @@ final class AcceptedFiletypeController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(): View
+    public function index(): InertiaResponse
     {
-        $accepted_filetypes = AcceptedFiletype::all();
-
-        return view('admin.accepted_filetype.index')
-            ->with('accepted_filetypes', $accepted_filetypes);
+        return Inertia::render('Admin/AcceptedFiletype/Index', [
+            'accepted_filetypes' => AcceptedFiletype::all(),
+        ]);
     }
 
     /**
      * Show the form for creating a new resource.
      */
-    public function create(): View
+    public function create(): InertiaResponse
     {
-        return view('admin.accepted_filetype.create');
+        return Inertia::render('Admin/AcceptedFiletype/Create');
     }
 
     /**
@@ -65,10 +65,11 @@ final class AcceptedFiletypeController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(AcceptedFiletype $acceptedFiletype): View
+    public function edit(AcceptedFiletype $acceptedFiletype): InertiaResponse
     {
-        return view('admin.accepted_filetype.edit')
-            ->with('accepted_filetype', $acceptedFiletype);
+        return Inertia::render('Admin/AcceptedFiletype/Edit', [
+            'accepted_filetype' => $acceptedFiletype,
+        ]);
     }
 
     /**

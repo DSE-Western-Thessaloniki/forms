@@ -6,16 +6,17 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Teacher;
-use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 
 final class TeacherImportController extends Controller
 {
-    public function edit(): View
+    public function edit(): InertiaResponse
     {
-        return view('admin.teacher.import');
+        return Inertia::render('Admin/Teacher/Import');
     }
 
     public function update(Request $request): RedirectResponse

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { useSharedProps } from "@/shared";
+import { csrfToken, useSharedProps } from "@/shared";
 import { route } from "ziggy-js";
 
 const shared = useSharedProps();
@@ -17,10 +17,7 @@ const canSeeLists = computed(
 const isAdmin = computed(() => roles.value.includes("Administrator"));
 
 // Το CSRF token υπάρχει ήδη στο root template, όπως το περνούσε το @csrf
-const csrfToken =
-    document
-        .querySelector<HTMLMetaElement>('meta[name="csrf-token"]')
-        ?.getAttribute("content") ?? "";
+const token = csrfToken();
 </script>
 
 <template>
@@ -200,7 +197,7 @@ const csrfToken =
                                 <input
                                     type="hidden"
                                     name="_token"
-                                    :value="csrfToken"
+                                    :value="token"
                                 />
                             </form>
                         </div>

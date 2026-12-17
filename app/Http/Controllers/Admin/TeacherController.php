@@ -8,9 +8,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreTeacherRequest;
 use App\Http\Requests\UpdateTeacherRequest;
 use App\Models\Teacher;
-use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 
 final class TeacherController extends Controller
 {
@@ -22,7 +23,7 @@ final class TeacherController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request): View
+    public function index(Request $request): InertiaResponse
     {
         if ($request->exists('teacher_filter')) {
             $filter = $request->input('teacher_filter');
@@ -46,17 +47,18 @@ final class TeacherController extends Controller
                 ->paginate(15);
         }
 
-        return view('admin.teacher.index')
-            ->with('teachers', $teachers)
-            ->with('filter', $filter);
+        return Inertia::render('Admin/Teacher/Index', [
+            'teachers' => $teachers,
+            'filter' => $filter,
+        ]);
     }
 
     /**
      * Show the form for creating a new resource.
      */
-    public function create(): View
+    public function create(): InertiaResponse
     {
-        return view('admin.teacher.create');
+        return Inertia::render('Admin/Teacher/Create');
     }
 
     /**
@@ -76,9 +78,18 @@ final class TeacherController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(Teacher $teacher): View
+    public function edit(Teacher $teacher): InertiaResponse
     {
-        return view('admin.teacher.edit')->with('teacher', $teacher);
+        return Inertia::render('Admin/Teacher/Edit', [
+            'teacher' => [
+                'id' => $teacher->id,
+                'surname' => $teacher->surname,
+                'name' => $teacher->name,
+                'am' => (string) $teacher->am,
+                'afm' => (string) $teacher->afm,
+                'active' => (bool) $teacher->active,
+            ],
+        ]);
     }
 
     /**

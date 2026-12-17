@@ -8,15 +8,16 @@ use App\Http\Controllers\Controller;
 use App\Models\SelectionList;
 use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
-use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 
 final class SelectionListImportController extends Controller
 {
-    public function edit(): View
+    public function edit(): InertiaResponse
     {
-        return view('admin.list.import');
+        return Inertia::render('Admin/List/Import');
     }
 
     public function update(Request $request, #[CurrentUser] User $user): RedirectResponse

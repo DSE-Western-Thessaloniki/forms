@@ -7,6 +7,7 @@ use App\Models\Teacher;
 use App\Models\User;
 use Database\Seeders\OptionSeeder;
 use Illuminate\Http\UploadedFile;
+use Inertia\Testing\AssertableInertia;
 
 beforeEach(function (): void {
     $this->seed(OptionSeeder::class);
@@ -43,8 +44,15 @@ it('can access the teacher panel as admin (use filter)', function (): void {
         'teacher_filter' => $filter,
     ])->assertOk();
 
-    $response->assertSee($teachers[0]->surname);
-    $response->assertDontSee($teachers[1]->surname);
+    // Η σελίδα είναι πλέον Inertia: τα αποτελέσματα είναι στα props και όχι
+    // στο HTML (το JSON της σελίδας κωδικοποιεί τα ελληνικά ως \uXXXX).
+    $response->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
+        ->component('Admin/Teacher/Index')
+        ->where('filter', $filter)
+        ->has('teachers.data', 1)
+        ->where('teachers.data.0.surname', $teachers[0]->surname)
+        ->where('teachers.data.0.afm', $teachers[0]->afm)
+    );
 });
 
 it('cannot access a teacher\'s creation form as user', function (): void {
@@ -271,4 +279,19 @@ it('can import teachers as admin and mark old teacher data as inactive', functio
     $this->assertDatabaseCount('teachers', 3);
     $this->assertDatabaseHas('teachers', ['id' => $teachers[0]->id, 'surname' => 'Doe', 'name' => 'Jane', 'active' => 1]);
     $this->assertDatabaseHas('teachers', ['id' => $teachers[1]->id, 'active' => 0]);
+});
+
+it('can see a teacher\'s deletion confirmation as admin', function (): void {
+    $admin = User::factory()->admin()->create();
+    $teacher = Teacher::factory()->create();
+
+    $response = $this->actingAs($admin)->get('/admin/teacher/'.$teacher->id.'/confirmDelete')->assertOk();
+
+    $response->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
+        ->component('Admin/ConfirmDelete')
+        ->where('card_title', 'Εκπαιδευτικοί')
+        ->where('confirm_title', 'Επιβεβαίωση διαγραφής εκπαιδευτικού')
+        ->where('message_html', 'Είστε σίγουροι ότι θέλετε να διαγράψετε τον εκπαιδευτικό "'.$teacher->surname.' '.$teacher->name.' (AM:'.$teacher->am.')"; Θα διαγραφούν μαζί και όλα τα δεδομένα που έχει καταχωρήσει ο εκπαιδευτικός.')
+        ->where('cancel_url', route('admin.teacher.index'))
+        ->where('delete_url', route('admin.teacher.destroy', $teacher->id)));
 });

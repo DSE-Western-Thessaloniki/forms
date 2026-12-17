@@ -9,10 +9,11 @@ use App\Models\School;
 use App\Models\SchoolCategory;
 use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
-use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 
 final class SchoolController extends Controller
 {
@@ -27,7 +28,7 @@ final class SchoolController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request): View
+    public function index(Request $request): InertiaResponse
     {
         $filter = $request->input('filter');
         if ($filter) {
@@ -43,19 +44,26 @@ final class SchoolController extends Controller
                 ->paginate(15);
         }
 
-        return view('admin.school.index')
-            ->with('schools', $schools)
-            ->with('filter', $filter);
+        return Inertia::render('Admin/School/Index', [
+            'schools' => $schools,
+            'filter' => (string) ($filter ?? ''),
+        ]);
     }
 
     /**
      * Show the form for creating a new resource.
      */
-    public function create(): View
+    public function create(): InertiaResponse
     {
-        $categories = SchoolCategory::all();
-
-        return view('admin.school.create')->with('categories', $categories);
+        return Inertia::render('Admin/School/Create', [
+            'categories' => SchoolCategory::all()
+                ->map(fn (SchoolCategory $category): array => [
+                    'id' => $category->id,
+                    'name' => $category->name,
+                ])
+                ->values()
+                ->all(),
+        ]);
     }
 
     /**
@@ -107,25 +115,59 @@ final class SchoolController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(School $school): View
+    public function show(School $school): InertiaResponse
     {
-        return view('admin.school.show', ['school' => $school]);
+        $school->load('categories');
+
+        return Inertia::render('Admin/School/Show', [
+            'school' => [
+                'id' => $school->id,
+                'username' => $school->username,
+                'name' => $school->name,
+                'code' => $school->code,
+                'email' => $school->email,
+                'telephone' => $school->telephone,
+                'active' => (bool) $school->active,
+                'categories' => $school->categories
+                    ->map(fn (SchoolCategory $category): array => [
+                        'id' => $category->id,
+                        'name' => $category->name,
+                    ])
+                    ->values()
+                    ->all(),
+            ],
+        ]);
     }
 
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(School $school): View
+    public function edit(School $school): InertiaResponse
     {
-        $categories = SchoolCategory::all();
         $category_arr = [];
         foreach ($school->categories as $category) {
             $category_arr[] = $category->id;
         }
 
-        return view('admin.school.edit', ['school' => $school])
-            ->with('categories', $categories)
-            ->with('category_string', implode(',', $category_arr));
+        return Inertia::render('Admin/School/Edit', [
+            'school' => [
+                'id' => $school->id,
+                'name' => $school->name,
+                'username' => $school->username,
+                'code' => $school->code,
+                'email' => $school->email,
+                'telephone' => $school->telephone,
+                'active' => (bool) $school->active,
+            ],
+            'categories' => SchoolCategory::all()
+                ->map(fn (SchoolCategory $category): array => [
+                    'id' => $category->id,
+                    'name' => $category->name,
+                ])
+                ->values()
+                ->all(),
+            'category_string' => implode(',', $category_arr),
+        ]);
     }
 
     /**

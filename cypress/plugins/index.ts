@@ -1,31 +1,31 @@
 /// <reference types="cypress" />
 // ***********************************************************
-// This example plugins/index.js can be used to load plugins
+// Cypress plugins.
 //
-// You can change the location of this file or turn off loading
-// the plugins file with the 'pluginsFile' configuration option.
+// Το package.json δηλώνει "type": "module", οπότε το cypress.config.ts
+// (και το plugins file) αξιολογούνται ως ESM: export default + import.
 //
-// You can read more here:
-// https://on.cypress.io/plugins-guide
+// Το παλιό `on("dev-server:start", ...)` με το πακέτο
+// `@cypress/vite-dev-server` αφαιρέθηκε: δεν είναι εγκατεστημένο και ο
+// επίσημος τρόπος (Cypress ≥ 10) είναι το `component.devServer` στο
+// cypress.config.ts, που ήδη δηλώνεται εκεί.
 // ***********************************************************
 
-// This function is called when a project is opened or re-opened (e.g. due to
-// the project's config changing)
-
-import { devServer } from "@cypress/vite-dev-server";
+import swapEnv from "./swap-env";
 
 /**
  * @type {Cypress.PluginConfig}
  */
-module.exports = (
+const plugin = (
     on: Cypress.PluginEvents,
-    config: Cypress.PluginConfigOptions
+    config: Cypress.PluginConfigOptions,
 ) => {
     // `on` is used to hook into various events Cypress emits
     // `config` is the resolved Cypress config
 
-    on("task", require("./swap-env"));
-    on("dev-server:start", async (options) => devServer({ ...options }));
+    on("task", swapEnv);
 
     return config;
 };
+
+export default plugin;

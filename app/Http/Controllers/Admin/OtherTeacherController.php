@@ -6,8 +6,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\OtherTeacher;
-use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 
 final class OtherTeacherController extends Controller
 {
@@ -19,7 +20,7 @@ final class OtherTeacherController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request): View
+    public function index(Request $request): InertiaResponse
     {
         if ($request->exists('other_teacher_filter')) {
             $filter = $request->input('other_teacher_filter');
@@ -39,8 +40,9 @@ final class OtherTeacherController extends Controller
                 ->paginate(15);
         }
 
-        return view('admin.other_teacher.index')
-            ->with('other_teachers', $otherTeachers)
-            ->with('filter', $filter);
+        return Inertia::render('Admin/OtherTeacher/Index', [
+            'other_teachers' => $otherTeachers,
+            'filter' => $filter,
+        ]);
     }
 }

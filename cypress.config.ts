@@ -1,4 +1,7 @@
 import { defineConfig } from "cypress";
+// Το package.json δηλώνει "type": "module", οπότε το config αξιολογείται ως ESM:
+// το `require()` δεν υπάρχει και τα plugins πρέπει να εισάγονται με import.
+import plugin from "./cypress/plugins/index";
 
 export default defineConfig({
     experimentalWebKitSupport: true,
@@ -10,13 +13,10 @@ export default defineConfig({
     },
 
     e2e: {
-        setupNodeEvents(on, config) {
-            return require("./cypress/plugins/index.ts")(on, config);
-        },
+        setupNodeEvents: plugin,
         baseUrl: "http://localhost/",
         supportFile: "cypress/support/index.js",
         chromeWebSecurity: false,
-        experimentalSessionAndOrigin: true,
         responseTimeout: 100000,
     },
 });

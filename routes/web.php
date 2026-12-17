@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AcceptedFiletypeController;
+use App\Http\Controllers\Admin\FormConfirmDeleteController;
 use App\Http\Controllers\Admin\FormCopyController;
 use App\Http\Controllers\Admin\FormDataController;
 use App\Http\Controllers\Admin\FormDataMissingController;
@@ -11,13 +12,17 @@ use App\Http\Controllers\Admin\FormToggleActiveController;
 use App\Http\Controllers\Admin\OptionsController;
 use App\Http\Controllers\Admin\OtherTeacherController;
 use App\Http\Controllers\Admin\SchoolCategoriesController;
+use App\Http\Controllers\Admin\SchoolConfirmDeleteController;
 use App\Http\Controllers\Admin\SchoolController;
 use App\Http\Controllers\Admin\SchoolImportController;
+use App\Http\Controllers\Admin\SelectionListConfirmDeleteController;
 use App\Http\Controllers\Admin\SelectionListController;
 use App\Http\Controllers\Admin\SelectionListCopyController;
 use App\Http\Controllers\Admin\SelectionListImportController;
+use App\Http\Controllers\Admin\TeacherConfirmDeleteController;
 use App\Http\Controllers\Admin\TeacherController;
 use App\Http\Controllers\Admin\TeacherImportController;
+use App\Http\Controllers\Admin\UserConfirmDeleteController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\UserPasswordController;
 use App\Http\Controllers\DashboardController;
@@ -27,12 +32,6 @@ use App\Http\Controllers\ReportRecordController;
 use App\Http\Controllers\ReportsController;
 use App\Http\Controllers\SetupController;
 use App\Http\Middleware\EnsureCasAccountHasAccess;
-use App\Models\Form;
-use App\Models\School;
-use App\Models\SelectionList;
-use App\Models\Teacher;
-use App\Models\User;
-use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
@@ -85,9 +84,7 @@ Route::prefix('admin')
             Route::get('/form/{form}/copy', FormCopyController::class)
                 ->name('form.copy')
                 ->middleware('auth', 'can:create,form');
-            Route::get('/form/{form}/confirmDelete', function (Form $form): View {
-                return view('admin.form.confirm_delete')->with('form', $form);
-            })
+            Route::get('/form/{form}/confirmDelete', FormConfirmDeleteController::class)
                 ->name('form.confirmDelete')
                 ->middleware('auth');
             Route::patch('/form/{form}/active', FormToggleActiveController::class)
@@ -107,7 +104,7 @@ Route::prefix('admin')
                     function (): void {
                         Route::get(
                             '/{user}/confirmDelete',
-                            fn (User $user) => view('admin.user.confirm_delete')->with('user', $user)
+                            UserConfirmDeleteController::class
                         )->name('confirmDelete');
                     }
                 );
@@ -129,7 +126,7 @@ Route::prefix('admin')
                     function (): void {
                         Route::get(
                             '/{school}/confirmDelete',
-                            fn (School $school) => view('admin.school.confirm_delete')->with('school', $school)
+                            SchoolConfirmDeleteController::class
                         )->name('confirmDelete');
                     }
                 );
@@ -163,7 +160,7 @@ Route::prefix('admin')
                         ->name('import');
                     Route::get(
                         '/{teacher}/confirmDelete',
-                        fn (Teacher $teacher) => view('admin.teacher.confirm_delete')->with('teacher', $teacher)
+                        TeacherConfirmDeleteController::class
                     )->name('confirmDelete');
                 });
 
@@ -193,7 +190,7 @@ Route::prefix('admin')
                         Route::put('/import', [SelectionListImportController::class, 'update'])->name('import');
                         Route::get(
                             '/{selection_list}/confirmDelete',
-                            fn (SelectionList $selectionList) => view('admin.list.confirm_delete')->with('list', $selectionList)
+                            SelectionListConfirmDeleteController::class
                         )->name('confirmDelete');
                         Route::post('/{selection_list}/copy', SelectionListCopyController::class)->name('copy');
                     }

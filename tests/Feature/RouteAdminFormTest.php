@@ -949,9 +949,20 @@ it('can access a form\'s data as admin', function (): void {
 
     $response = $this->actingAs($admin)->call('GET', '/admin/form/'.$testForm->id.'/data', ['noPagination' => 1])->assertOk();
     $field_data = FormFieldData::all();
-    $response->assertViewIs('admin.form.data');
+
+    // Η σελίδα είναι πλέον σελίδα Inertia (δεν είναι πια Blade view)
+    $response->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page->component('Admin/Form/Data'));
+
+    // Ίδιο έλεγχο με το παλιό assertSeeText: η τιμή κάθε πεδίου πρέπει να
+    // εμφανίζεται στο περιεχόμενο του πίνακα
+    $cells = [];
+    foreach ($response->viewData('page')['props']['dataTable'] as $row) {
+        foreach ($row as $cell) {
+            $cells[] = is_array($cell) ? (string) $cell['value'] : (string) $cell;
+        }
+    }
     foreach ($field_data as $data) {
-        $response->assertSeeText($data->dataToString());
+        $this->assertContains($data->dataToString(), $cells);
     }
 });
 
@@ -1779,4 +1790,31 @@ it('filters backslashes and colons from school names in zip subfolders', functio
     $archive->close();
     unlink($tmp_filename);
     Storage::deleteDirectory("report/{$testForm->id}");
+});
+
+it('can see a form\'s deletion confirmation as admin', function (): void {
+    $admin = User::factory()->admin()->create();
+    $testForm = Form::factory()->for($admin)->create(['active' => true]);
+
+    $response = $this->actingAs($admin)->get('/admin/form/'.$testForm->id.'/confirmDelete')->assertOk();
+
+    $response->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
+        ->component('Admin/ConfirmDelete')
+        ->where('card_title', 'Φόρμες')
+        ->where('confirm_title', 'Επιβεβαίωση διαγραφής φόρμας')
+        ->where('message_html', 'Είστε σίγουροι ότι θέλετε να διαγράψετε την φόρμα με τίτλο "'.$testForm->title.'"; Θα διαγραφούν μαζί και όλα τα δεδομένα της φόρμας.')
+        ->where('cancel_url', route('admin.form.index'))
+        ->where('delete_url', route('admin.form.destroy', $testForm->id))
+        ->where('actions_class', 'd-flex justify-content-between'));
+});
+
+it('hides the delete button on a form\'s deletion confirmation for a plain user', function (): void {
+    $user = User::factory()->user()->create();
+    $testForm = Form::factory()->for($user)->create(['active' => true]);
+
+    $response = $this->actingAs($user)->get('/admin/form/'.$testForm->id.'/confirmDelete')->assertOk();
+
+    $response->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
+        ->component('Admin/ConfirmDelete')
+        ->where('delete_url', null));
 });

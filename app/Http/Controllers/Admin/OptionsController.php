@@ -7,8 +7,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreOptionRequest;
 use App\Models\Option;
-use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 
 final class OptionsController extends Controller
 {
@@ -19,12 +20,19 @@ final class OptionsController extends Controller
 
     /**
      * Display a listing of the resource.
+     *
+     * Οι επιλογές που εμφανίζονται στη φόρμα υπολογίζονται εδώ, αντί για ερωτήσεις
+     * στη μέσα του Blade template.
      */
-    public function index(): View
+    public function index(): InertiaResponse
     {
-        $options = Option::where('name', '!=', 'first_run')->get();
-
-        return view('admin.option.index', ['options' => $options]);
+        return Inertia::render('Admin/Option/Index', [
+            'allow_teacher_login' => Option::where('name', 'allow_teacher_login')->first()?->value === '1',
+            'allow_all_teachers' => Option::where('name', 'allow_all_teachers')->first()?->value === '1',
+            // Το παλιό template έδειχνε παντού το upload_max_filesize (και στη
+            // γραμμή του post_max_size) — κρατάμε ακριβώς την ίδια συμπεριφορά.
+            'php_max_filesize' => ini_get('upload_max_filesize'),
+        ]);
     }
 
     /**
