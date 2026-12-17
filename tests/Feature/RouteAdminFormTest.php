@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\Form;
 use App\Models\FormField;
 use App\Models\FormFieldData;
@@ -17,7 +18,9 @@ use Database\Seeders\RoleSeeder;
 use Database\Seeders\SchoolCategorySeeder;
 use Database\Seeders\SchoolSeeder;
 use Database\Seeders\UserSeeder;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia;
 use Subfission\Cas\Facades\Cas;
 use Symfony\Component\VarDumper\VarDumper;
 use Tests\TestCasManager;
@@ -66,8 +69,11 @@ it('can access the forms panel as admin and filter list', function (): void {
         'filter' => $testForms[0]->title,
     ])->assertOk();
 
-    $result->assertSee($testForms[0]->title);
-    $result->assertDontSee($testForms[1]->title);
+    $result->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
+        ->component('Admin/Form/Index')
+        ->where('filter', $testForms[0]->title)
+        ->has('forms.data', 1)
+        ->where('forms.data.0.title', $testForms[0]->title));
 });
 
 it('can access a form\'s preview as user', function (): void {
@@ -1145,7 +1151,7 @@ it('cannot change active state of a form as user', function (): void {
     $testForm->active = true;
     $testForm->save();
 
-    $response = $this->actingAs($user)->get('/admin/form/'.$testForm->id.'/active/toggle');
+    $response = $this->actingAs($user)->patch('/admin/form/'.$testForm->id.'/active');
     $response->assertForbidden();
 });
 
@@ -1165,15 +1171,15 @@ it('can change active state of a form as author', function (): void {
     $tmpForm['active'] = 1;
     $this->assertDatabaseHas('forms', $tmpForm);
 
-    $response = $this->actingAs($author)->get('/admin/form/'.$testForm->id.'/active/toggle');
-    $response->assertRedirect(route('admin.form.index')."#form-{$testForm->id}");
+    $response = $this->actingAs($author)->from(route('admin.form.index'))->patch('/admin/form/'.$testForm->id.'/active');
+    $response->assertRedirect(route('admin.form.index'));
 
     $response->assertSessionHas('status', 'Η φόρμα απενεργοποιήθηκε');
     $tmpForm['active'] = 0;
     $this->assertDatabaseHas('forms', $tmpForm);
 
-    $response = $this->actingAs($author)->get('/admin/form/'.$testForm->id.'/active/toggle');
-    $response->assertRedirect(route('admin.form.index')."#form-{$testForm->id}");
+    $response = $this->actingAs($author)->from(route('admin.form.index'))->patch('/admin/form/'.$testForm->id.'/active');
+    $response->assertRedirect(route('admin.form.index'));
 
     $response->assertSessionHas('status', 'Η φόρμα ενεργοποιήθηκε');
     $tmpForm['active'] = 1;
@@ -1196,19 +1202,58 @@ it('can change active state of a form as admin', function (): void {
     $tmpForm['active'] = 1;
     $this->assertDatabaseHas('forms', $tmpForm);
 
-    $response = $this->actingAs($admin)->get('/admin/form/'.$testForm->id.'/active/toggle');
-    $response->assertRedirect(route('admin.form.index')."#form-{$testForm->id}");
+    $response = $this->actingAs($admin)->from(route('admin.form.index'))->patch('/admin/form/'.$testForm->id.'/active');
+    $response->assertRedirect(route('admin.form.index'));
 
     $response->assertSessionHas('status', 'Η φόρμα απενεργοποιήθηκε');
     $tmpForm['active'] = 0;
     $this->assertDatabaseHas('forms', $tmpForm);
 
-    $response = $this->actingAs($admin)->get('/admin/form/'.$testForm->id.'/active/toggle');
-    $response->assertRedirect(route('admin.form.index')."#form-{$testForm->id}");
+    $response = $this->actingAs($admin)->from(route('admin.form.index'))->patch('/admin/form/'.$testForm->id.'/active');
+    $response->assertRedirect(route('admin.form.index'));
 
     $response->assertSessionHas('status', 'Η φόρμα ενεργοποιήθηκε');
     $tmpForm['active'] = 1;
     $this->assertDatabaseHas('forms', $tmpForm);
+});
+
+it('refreshes only the forms list when toggling from the inertia page', function (): void {
+    $admin = User::factory()->admin()->create();
+    $this->seed([RoleSeeder::class, UserSeeder::class, SchoolCategorySeeder::class, SchoolSeeder::class]);
+    $testForm = test_create_one_form_for_user($admin);
+    $this->seed(FormFieldDataSeeder::class);
+    $this->assertInstanceOf(Form::class, $testForm);
+    $testForm->active = true;
+    $testForm->save();
+
+    // Οι κλήσεις της σελίδας Inertia γίνονται ως partial reload, δηλαδή
+    // ζητούν μόνο τα props που αλλάζουν (forms + flash) χωρίς reload.
+    $version = (new HandleInertiaRequests)->version(Request::create(route('admin.form.index')));
+    $partialHeaders = [
+        'X-Inertia' => 'true',
+        'X-Inertia-Version' => $version,
+        'X-Inertia-Partial-Component' => 'Admin/Form/Index',
+        'X-Inertia-Partial-Data' => 'forms,flash',
+    ];
+
+    $this->actingAs($admin)
+        ->from(route('admin.form.index'))
+        ->withHeaders($partialHeaders)
+        ->patch('/admin/form/'.$testForm->id.'/active')
+        ->assertRedirect(route('admin.form.index'));
+
+    $this->actingAs($admin)
+        ->withHeaders($partialHeaders)
+        ->get(route('admin.form.index'))
+        ->assertOk()
+        // Η απάντηση είναι JSON του Inertia (X-Inertia), οπότε οι έλεγχοι
+        // γίνονται πάνω στο page payload
+        ->assertJsonPath('component', 'Admin/Form/Index')
+        ->assertJsonPath('props.forms.data.0.active', false)
+        ->assertJsonPath('props.forms.data.0.id', $testForm->id)
+        ->assertJsonPath('props.flash.status', 'Η φόρμα απενεργοποιήθηκε')
+        ->assertJsonMissingPath('props.filter')
+        ->assertJsonMissingPath('props.can_create_form');
 });
 
 it('can download a file attached to an answer in a form as user', function (): void {

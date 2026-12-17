@@ -90,7 +90,7 @@ Route::prefix('admin')
             })
                 ->name('form.confirmDelete')
                 ->middleware('auth');
-            Route::get('/form/{form}/active/toggle', FormToggleActiveController::class)
+            Route::patch('/form/{form}/active', FormToggleActiveController::class)
                 ->name('form.active.toggle')
                 ->middleware('auth', 'can:update,form');
             Route::resource('form', FormsController::class)

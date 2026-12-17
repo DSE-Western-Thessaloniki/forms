@@ -12,11 +12,16 @@ use App\Models\FormField;
 use App\Models\School;
 use App\Models\SchoolCategory;
 use App\Models\SelectionList;
+use App\Models\User;
 use App\Services\FormService;
+use App\Services\FormStatsService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 
 final class FormsController extends Controller
 {
@@ -33,7 +38,7 @@ final class FormsController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request): View
+    public function index(Request $request, FormStatsService $formStats): InertiaResponse
     {
         // Κράτησε τις ρυθμίσεις για το φίλτρο και τις ενεργές φόρμες
         $only_active = (bool) ($request->input('only_active') ?? $request->session()->get('only_active', false));
@@ -53,11 +58,83 @@ final class FormsController extends Controller
         $request->session()->put('filter', $filter);
 
         $forms = Form::fetchWithPagination($filter, $only_active);
+        $user = $request->user();
 
-        return view('admin.form.index')
-            ->with('forms', $forms)
-            ->with('filter', $filter)
-            ->with('only_active', $only_active);
+        $items = [];
+
+        foreach ($forms->getCollection() as $form) {
+            $items[] = [
+                'id' => $form->id,
+                'title' => $form->title,
+                'active' => $form->active,
+                'for_teachers' => $form->for_teachers,
+                'for_all_teachers' => $form->for_all_teachers,
+                'notes_html' => $this->notesHtml($form),
+                'user' => [
+                    'id' => $form->user?->id,
+                    'name' => $form->user?->name,
+                ],
+                'created_at' => $form->created_at?->format('Y-m-d H:i:s'),
+                'updated_at' => $form->updated_at?->format('Y-m-d H:i:s'),
+                'stats' => $formStats->forForm($form),
+                'can_manage' => $this->canManageForm($user, $form),
+            ];
+        }
+
+        return Inertia::render('Admin/Form/Index', [
+            'forms' => [
+                'data' => $items,
+                'from' => $forms->firstItem(),
+                'current_page' => $forms->currentPage(),
+                'last_page' => $forms->lastPage(),
+                'total' => $forms->total(),
+                'per_page' => $forms->perPage(),
+                'has_pages' => $forms->hasPages(),
+                'links' => $forms->linkCollection()->toArray(),
+            ],
+            'filter' => $filter,
+            'only_active' => $only_active,
+            'can_create_form' => $this->canCreateForm($user),
+        ]);
+    }
+
+    /**
+     * Το markdown των σημειώσεων, όπως το παρουσίαζε το Blade template:
+     * χωρίς εισαγωγή HTML και με τους συνδέσμους σε νέο παράθυρο.
+     */
+    private function notesHtml(Form $form): string
+    {
+        $markdown = (string) Str::of($form->notes)
+            ->markdown(['html_input' => 'strip']);
+
+        return Str::replace('<a ', '<a target="_blank" ', $markdown);
+    }
+
+    /**
+     * Μπορεί ο χρήστης να δημιουργήσει φόρμα (όχι χρήστης τύπου User).
+     */
+    private function canCreateForm(?User $user): bool
+    {
+        if ($user === null) {
+            return false;
+        }
+
+        return $user->roles->whereNotIn('name', ['User'])->count() > 0;
+    }
+
+    /**
+     * Μπορεί ο χρήστης να επεξεργαστεί ή να διαγράψει τη φόρμα: όχι χρήστης
+     * τύπου User και, αν είναι Author, μόνο οι δικές του φόρμες.
+     */
+    private function canManageForm(?User $user, Form $form): bool
+    {
+        if ($user === null || ! $this->canCreateForm($user)) {
+            return false;
+        }
+
+        $isAuthor = $user->roles->where('name', 'Author')->count() > 0;
+
+        return ! $isAuthor || $user->id === $form->user?->id;
     }
 
     /**

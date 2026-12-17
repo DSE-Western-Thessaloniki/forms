@@ -12,12 +12,15 @@ final class FormToggleActiveController extends Controller
 {
     /**
      * Handle the incoming request.
+     *
+     * Η αλλαγή κατάστασης γίνεται με PATCH και επιστρέφει πίσω στη λίστα,
+     * ώστε η σελίδα Inertia να ενημερωθεί με partial reload χωρίς reload.
      */
     public function __invoke(Form $form): RedirectResponse
     {
         $form->active = $form->active ? 0 : 1;
         $form->save();
 
-        return redirect(route('admin.form.index').'#form-'.$form->id)->with('status', 'Η φόρμα '.($form->active ? 'ενεργοποιήθηκε' : 'απενεργοποιήθηκε'));
+        return back()->with('status', 'Η φόρμα '.($form->active ? 'ενεργοποιήθηκε' : 'απενεργοποιήθηκε'));
     }
 }

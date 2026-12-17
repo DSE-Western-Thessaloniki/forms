@@ -11,7 +11,13 @@
  *       σταδιακά, σελίδα-σελίδα.
  */
 
-import { createApp, defineAsyncComponent, h, type App as VueApp } from "vue";
+import {
+    createApp,
+    defineAsyncComponent,
+    h,
+    nextTick,
+    type App as VueApp,
+} from "vue";
 import { createInertiaApp } from "@inertiajs/vue3";
 import { resolvePageComponent } from "laravel-vite-plugin/inertia-helpers";
 import { ZiggyVue } from "ziggy-js";
@@ -121,6 +127,15 @@ const isInertiaPage = document.querySelector("script[data-page]") !== null;
 const pages = import.meta.glob("./pages/**/*.vue");
 
 if (isInertiaPage) {
+    // Μετά από κάθε πλοήγηση τα στοιχεία δημιουργούνται ξανά από τη Vue, οπότε
+    // ο έλεγχος της ροδέλας στα number inputs πρέπει να επανεκτελείται.
+    const reapplyWheelLock = (): void => {
+        void nextTick(() => disableNumberWheelScroll());
+    };
+
+    document.addEventListener("inertia:success", reapplyWheelLock);
+    document.addEventListener("inertia:navigate", reapplyWheelLock);
+
     void createInertiaApp({
         resolve: (name) => resolvePageComponent(`./pages/${name}.vue`, pages),
         setup({ el, App, props, plugin }) {
